@@ -21,27 +21,29 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,
-      includeAssets: ['icons/apple-touch-icon.png', 'icons/favicon.png'],
+      includeAssets: ['apple-touch-icon.png', 'apple-touch-icon-precomposed.png', 'icons/favicon.png'],
       manifest: {
         name: 'Manuscript tool',
         short_name: 'Manuscript',
         description: 'Find and fix formatting problems in a manuscript, privately on your own device.',
         lang: 'en-GB',
+        id: './',
         start_url: './',
         scope: './',
         display: 'standalone',
         background_color: '#f6f4ef',
         theme_color: '#1f6f5c',
         icons: [
-          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'apple-touch-icon.png', sizes: '180x180', type: 'image/png', purpose: 'any' },
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
           { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
         // Only the app itself is kept for offline use. The Stage 0 test pages
         // stay online-only and are never served in place of the app.
-        globPatterns: ['index.html', 'assets/**/*.{js,css}', 'icons/*.png'],
+        globPatterns: ['index.html', 'assets/**/*.{js,css}', 'icons/*.png', '*.png'],
         globIgnores: ['lab/**'],
         navigateFallback: 'index.html',
         navigateFallbackDenylist: [/\/pr-preview\//, /\/lab\//],

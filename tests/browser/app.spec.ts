@@ -180,8 +180,19 @@ test('works offline after the first visit', async ({ page, context, browserName 
 
 test('the installable app manifest is valid', async ({ request }) => {
   const manifest = await (await request.get(`${APP}manifest.webmanifest`)).json();
-  expect(manifest).toMatchObject({ display: 'standalone', start_url: './', scope: './' });
+  expect(manifest).toMatchObject({ id: './', display: 'standalone', start_url: './', scope: './' });
   for (const icon of manifest.icons) {
     expect((await request.get(`${APP}${icon.src}`)).status()).toBe(200);
+  }
+});
+
+test('every Home Screen icon the page names can be loaded', async ({ page, request }) => {
+  await page.goto(APP);
+  const hrefs = await page.locator('link[rel^="apple-touch-icon"], link[rel="icon"]').evaluateAll((links) => links.map((l) => (l as HTMLLinkElement).href));
+  expect(hrefs.length).toBeGreaterThanOrEqual(3);
+  for (const href of hrefs) {
+    const response = await request.get(href);
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('image/png');
   }
 });
