@@ -45,16 +45,10 @@ export function buildManuscript(
     : read.paragraphs.map((p) => ({ ...p, spaceBeforePt: null }));
 
   const notes = [...cleanNotes];
-  if (!reliable.fontSize) {
+  if (!reliable.fontSize || !reliable.spaceBefore) {
     notes.push({
-      code: 'font-size-unreliable',
-      message: 'Font sizes can’t be trusted when pasting on an iPhone or iPad (12 point text arrives much larger), so the font size check will be switched off, and copying out leaves sizes for your writing app to decide. Word files keep the real sizes, once the app can open them.',
-    });
-  }
-  if (!reliable.spaceBefore) {
-    notes.push({
-      code: 'space-before-lost',
-      message: 'Space before paragraphs is lost when pasting on an iPhone or iPad. Only space after will be compared.',
+      code: 'iphone-paste',
+      message: 'Text pasted on an iPhone or iPad doesn’t bring its font sizes or the space above paragraphs accurately, so those two aren’t checked, and the text is shown at a standard size. To check them as well, open the Word file instead.',
     });
   }
   if (!paragraphs.some((p) => p.runs.length)) {
