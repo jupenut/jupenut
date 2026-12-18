@@ -3,6 +3,7 @@
   import type { Manuscript } from './engine/model';
   import { initPreferences, prefsState } from './lib/prefs-state.svelte';
   import PasteArea from './ui/PasteArea.svelte';
+  import type { WordFile } from './lib/scan-runner';
   import ManuscriptView from './ui/ManuscriptView.svelte';
   import Settings from './ui/Settings.svelte';
   import About from './ui/About.svelte';
@@ -17,6 +18,8 @@
 
   let screen: Screen = $state(screenFromHash());
   let manuscript: Manuscript | null = $state(null);
+  /** The original Word file, kept unchanged, when one was opened. */
+  let wordFile: WordFile | null = $state.raw(null);
 
   onMount(() => {
     initPreferences();
@@ -54,9 +57,9 @@
 
   {#if screen === 'check'}
     {#if manuscript}
-      <ManuscriptView bind:manuscript onclear={() => (manuscript = null)} />
+      <ManuscriptView bind:manuscript {wordFile} onclear={() => { manuscript = null; wordFile = null; }} />
     {:else}
-      <PasteArea onimported={(m) => (manuscript = m)} />
+      <PasteArea onimported={(m, file) => { manuscript = m; wordFile = file ?? null; }} />
     {/if}
   {:else if screen === 'settings'}
     <Settings />

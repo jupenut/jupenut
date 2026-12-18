@@ -18,7 +18,7 @@
 
 <section class="card" aria-labelledby="status-heading">
   <h2 id="status-heading">What works so far</h2>
-  <p>Pasting formatted text, light edits, copying it back out with its formatting, settings with backup, and offline use. The checks themselves arrive in the next update, followed by Word files, the review screen and history.</p>
+  <p>Opening Word files and pasting formatted text, all 22 checks with automatic corrections when they’re certain, saving a corrected Word file or copying the text back out, settings with backup, and offline use. Going through suggestions one by one, with undo, arrives next.</p>
   <p class="note">Version {version}. <a href="lab/">Test pages</a> for capturing clipboard samples and timing Word files.</p>
 </section>
 

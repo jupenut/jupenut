@@ -49,6 +49,18 @@ function isExcepted(finding: Finding, text: string, prefs: Preferences): boolean
   return false;
 }
 
+/** True when any character in start..end (or next to an insertion point) is locked. */
+function touchesLocked(paragraph: Manuscript['paragraphs'][number], start: number, end: number): boolean {
+  let pos = 0;
+  for (const run of paragraph.runs) {
+    const runStart = pos;
+    pos += run.text.length;
+    if (!run.locked) continue;
+    if (start === end ? start > runStart && start < pos : runStart < end && start < pos) return true;
+  }
+  return false;
+}
+
 export function scanManuscript(manuscript: Manuscript, prefs: Preferences, onProgress: (fraction: number) => void = () => {}): ScanResult {
   const texts = manuscript.paragraphs.map(paragraphText);
   const labels = labelParagraphs(manuscript, texts);
@@ -84,6 +96,11 @@ export function scanManuscript(manuscript: Manuscript, prefs: Preferences, onPro
       if (isExcepted(finding, text, prefs)) continue;
 
       let canAuto = mode === 'auto' && allowAuto && finding.confidence === 'certain' && finding.fix !== null;
+      const lockedRange = finding.fix?.type === 'text' || finding.fix?.type === 'format' ? [finding.fix.start, finding.fix.end] : [finding.start, finding.end];
+      if (touchesLocked(manuscript.paragraphs[finding.paragraph]!, lockedRange[0]!, lockedRange[1]!)) {
+        if (canAuto || finding.fix) finding.message += ' It’s inside a tracked change or a field, so it can’t be changed automatically.';
+        canAuto = false;
+      }
       if (canAuto && finding.fix?.type === 'text' && mixedFormatting(manuscript.paragraphs[finding.paragraph]!, finding.fix.start, finding.fix.end)) {
         canAuto = false;
         finding.message += ' The characters involved have different formatting, so this needs your decision.';

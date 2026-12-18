@@ -39,7 +39,7 @@ function trackOutsideRequests(page: Page): string[] {
 test('opens with the paste box and contacts nothing else', async ({ page }) => {
   const outside = trackOutsideRequests(page);
   await page.goto(APP);
-  await expect(page.getByRole('heading', { name: 'Check a chapter' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Check your writing' })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Paste your text here' })).toBeVisible();
   expect(outside).toEqual([]);
 });
@@ -173,7 +173,7 @@ test('works offline after the first visit', async ({ page, context, browserName 
   await expect(page.getByText('Ready to work offline.')).toBeVisible();
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Check a chapter' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Check your writing' })).toBeVisible();
   await page.goto(`${APP}#settings`);
   await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
 });
@@ -195,4 +195,11 @@ test('every Home Screen icon the page names can be loaded', async ({ page, reque
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type']).toContain('image/png');
   }
+});
+
+test('paragraphs in the preview start exactly where their text starts, with no stray space', async ({ page }) => {
+  await page.goto(APP);
+  await paste(page, '<p style="margin:0;text-indent:0">First paragraph.</p><p style="margin:0;text-indent:0"><br></p><p style="margin:0;text-indent:0">Second.</p>', 'x');
+  const texts = await page.locator('.sheet .para').allTextContents();
+  expect(texts).toEqual(['First paragraph.', '(blank line)', 'Second.']);
 });

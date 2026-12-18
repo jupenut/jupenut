@@ -1,10 +1,18 @@
-// Runs a scan in the background worker. Cancelling stops the worker outright:
-// nothing is lost, because the original text was never changed.
+// Talks to the background worker. Each job gets a fresh worker, so cancelling
+// just stops it: nothing is lost, because the original is never changed.
 
 import type { Manuscript } from '../engine/model';
 import type { Preferences } from '../engine/prefs';
 import type { ScanResult } from '../engine/scan';
-import type { ScanMessage } from '../engine/scan.worker';
+import type { Finding } from '../engine/checks/types';
+import type { ScanMessage, WorkerRequest } from '../engine/scan.worker';
+import type { SavedWordFile } from '../engine/docx';
+
+/** A Word file the author opened, kept exactly as it was. */
+export interface WordFile {
+  bytes: ArrayBuffer;
+  name: string;
+}
 
 export class ScanCancelled extends Error {
   constructor() {
@@ -13,32 +21,51 @@ export class ScanCancelled extends Error {
   }
 }
 
-export function runScan(manuscript: Manuscript, prefs: Preferences, onProgress: (fraction: number) => void, signal: AbortSignal): Promise<ScanResult> {
+function job<T>(request: WorkerRequest, pick: (m: ScanMessage) => T | undefined, onProgress?: (f: number) => void, signal?: AbortSignal): Promise<T> {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('../engine/scan.worker.ts', import.meta.url), { type: 'module' });
     const finish = () => {
       worker.terminate();
-      signal.removeEventListener('abort', onAbort);
+      signal?.removeEventListener('abort', onAbort);
     };
     const onAbort = () => {
       finish();
       reject(new ScanCancelled());
     };
-    signal.addEventListener('abort', onAbort);
+    signal?.addEventListener('abort', onAbort);
     worker.onmessage = ({ data }: MessageEvent<ScanMessage>) => {
-      if (data.type === 'progress') onProgress(data.fraction);
-      else if (data.type === 'done') {
-        finish();
-        resolve(data.result);
-      } else if (data.type === 'error') {
+      if (data.type === 'progress') {
+        onProgress?.(data.fraction);
+        return;
+      }
+      if (data.type === 'error') {
         finish();
         reject(new Error(data.message));
+        return;
+      }
+      const value = pick(data);
+      if (value !== undefined) {
+        finish();
+        resolve(value);
       }
     };
     worker.onerror = (event) => {
       finish();
-      reject(new Error(event.message || 'The check couldn’t run.'));
+      reject(new Error(event.message || 'The background task couldn’t run.'));
     };
-    worker.postMessage({ manuscript, prefs });
+    worker.postMessage(request);
   });
+}
+
+export function runScan(manuscript: Manuscript, prefs: Preferences, onProgress: (fraction: number) => void, signal: AbortSignal): Promise<ScanResult> {
+  return job({ type: 'scan', manuscript, prefs }, (m) => (m.type === 'done' ? m.result : undefined), onProgress, signal);
+}
+
+/** Opens a Word file in the background. The bytes are copied, so the caller keeps the original. */
+export function openWordFile(bytes: ArrayBuffer, name: string): Promise<Manuscript> {
+  return job({ type: 'open-docx', bytes: bytes.slice(0), name }, (m) => (m.type === 'opened' ? m.manuscript : undefined));
+}
+
+export function saveCorrectedWordFile(bytes: ArrayBuffer, name: string, corrections: Finding[]): Promise<SavedWordFile> {
+  return job({ type: 'save-docx', bytes: bytes.slice(0), name, corrections }, (m) => (m.type === 'saved' ? m.result : undefined));
 }
