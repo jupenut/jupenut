@@ -129,7 +129,7 @@ describe('reports', () => {
   });
 
   it('names report files after the manuscript', () => {
-    expect(reportName('Chapter 5.docx', 'csv', new Date('2026-12-18'))).toBe('Chapter 5 report 2026-12-18.csv');
-    expect(reportName('', 'html', new Date('2026-12-18'))).toBe('Manuscript report 2026-12-18.html');
+    expect(reportName('Chapter 5.docx', 'csv', new Date('2026-12-18'))).toBe('Chapter-5-report-2026-12-18.csv');
+    expect(reportName('', 'html', new Date('2026-12-18'))).toBe('Manuscript-report-2026-12-18.html');
   });
 });

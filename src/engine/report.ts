@@ -91,5 +91,6 @@ ${body}
 
 export function reportName(base: string, extension: 'csv' | 'html', when = new Date()): string {
   const stem = base.replace(/\.docx$/i, '').replace(/[^\p{L}\p{N} ._-]/gu, '').trim() || 'Manuscript';
-  return `${stem} report ${when.toISOString().slice(0, 10)}.${extension}`;
+  // Hyphens rather than spaces, so every browser keeps the name as written.
+  return `${stem.replace(/\s+/g, '-')}-report-${when.toISOString().slice(0, 10)}.${extension}`;
 }
