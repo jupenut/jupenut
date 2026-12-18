@@ -129,3 +129,15 @@ test('a Word file is saved with the decisions made in review', async ({ page }) 
   expect(texts.filter((t) => t.includes('Come here')).some((t) => t.startsWith('"Come here,'))).toBe(true);
   expect(texts.some((t) => t.startsWith('What? Nobody'))).toBe(true);
 });
+
+test('automatic corrections can be undone straight from the list', async ({ page }) => {
+  await pasteAndCheck(page, ['"Hi," she said...']);
+  await expect(page.getByText('Nothing left to review.')).toBeVisible();
+  await expect(page.getByText(/corrected automatically. You can undo any of those/)).toBeVisible();
+  await page.locator('summary', { hasText: 'Three full stops' }).click();
+  const item = page.locator('.items .item', { hasText: '…' });
+  await item.getByRole('button', { name: 'Undo' }).click();
+  await expect(sheet(page)).toContainText('“Hi,” she said...');
+  await item.getByRole('button', { name: 'Redo' }).click();
+  await expect(sheet(page)).toContainText('“Hi,” she said…');
+});

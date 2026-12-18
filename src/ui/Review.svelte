@@ -173,6 +173,9 @@
       </div>
     {:else}
       <p class="status good">Nothing left to review.</p>
+      {#if tally.auto + tally.accepted}
+        <p class="note">Everything else the check found was certain, so it was corrected automatically. You can undo any of those in the list below, or under Corrections.</p>
+      {/if}
     {/if}
 
     <h3>Everything the check found</h3>
@@ -190,6 +193,8 @@
               <div class="foot">
                 <span class={`badge ${e.status}`}>{STATUS[e.status]}</span>
                 {#if e.status === 'pending'}<button type="button" class="link" onclick={() => jumpTo(e.finding.id)}>Review this</button>{/if}
+                {#if isActive(e)}<button type="button" class="link" onclick={() => act(undo(session, e.finding.id), 'Undone.')}>Undo</button>{/if}
+                {#if e.status === 'undone'}<button type="button" class="link" onclick={() => act(redo(session, original, e.finding.id), 'Redone.')}>Redo</button>{/if}
               </div>
             </li>
           {/each}
