@@ -42,9 +42,8 @@ test('checking corrects what’s certain and lists the rest for review', async (
   await expect(page.locator('.sheet')).toContainText('What??');
   await expect(page.getByText(/corrections made/)).toBeVisible();
 
-  await page.getByText('Mixed dashes', { exact: true }).click();
-  await expect(page.getByText('Hyphens used as a dash. Your setting uses an em dash here.')).toBeVisible();
-  await expect(page.getByText('Suggested', { exact: true }).first()).toBeVisible();
+  await page.locator('summary', { hasText: 'Mixed dashes' }).click();
+  await expect(page.locator('.items').getByText('Hyphens used as a dash. Your setting uses an em dash here.')).toBeVisible();
   expect(outside).toEqual([]);
 });
 
@@ -64,8 +63,7 @@ test('a chapter laid out like the Google Docs app sample gets one note, and noth
   await paste(page, readFileSync(resolve('tests/fixtures/clipboard/google-docs-iphone.html'), 'utf8'), 'plain');
   await page.getByRole('button', { name: 'Check this text' }).click();
   await expect(page.getByText('0 corrections made')).toBeVisible();
-  await page.getByText('Blank paragraphs', { exact: true }).click();
-  await expect(page.getByText(/Blank lines separate your paragraphs/)).toBeVisible();
+  await expect(page.locator('#review-card')).toContainText('Blank lines separate your paragraphs');
 });
 
 test('going back to editing sets the corrections aside', async ({ page }) => {

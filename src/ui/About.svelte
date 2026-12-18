@@ -18,7 +18,7 @@
 
 <section class="card" aria-labelledby="status-heading">
   <h2 id="status-heading">What works so far</h2>
-  <p>Opening Word files and pasting formatted text, all 22 checks with automatic corrections when they’re certain, saving a corrected Word file or copying the text back out, settings with backup, and offline use. Going through suggestions one by one, with undo, arrives next.</p>
+  <p>Opening Word files and pasting formatted text, all 22 checks with automatic corrections when they’re certain, going through suggestions one by one with undo and before-and-after views, reports, saving a corrected Word file or copying the text back out, settings with backup, and offline use. Next: very long manuscripts, and picking up where you left off after closing the app.</p>
   <p class="note">Version {version}. <a href="lab/">Test pages</a> for capturing clipboard samples and timing Word files.</p>
 </section>
 
