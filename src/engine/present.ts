@@ -9,11 +9,13 @@ export interface Location {
   /** Counted from 1, among paragraphs with text, within the chapter. */
   paragraph: number;
   label: Label;
+  /** For footnotes, endnotes and tables: "Footnote 3", "In a table". */
+  where?: string;
 }
 
 const shorten = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s);
 
-export function locate(labels: Label[], texts: string[]): Location[] {
+export function locate(labels: Label[], texts: string[], parts?: Array<{ part?: string; noteNumber?: number }>): Location[] {
   const out: Location[] = [];
   let chapter: string | null = null;
   let count = 0;
@@ -26,6 +28,12 @@ export function locate(labels: Label[], texts: string[]): Location[] {
       count = 0;
       lastWasHeading = true;
       out.push({ chapter, paragraph: 0, label });
+      return;
+    }
+    if (label === 'note') {
+      const info = parts?.[i];
+      const where = info?.part === 'footnote' ? `Footnote ${info.noteNumber ?? ''}`.trim() : info?.part === 'endnote' ? `Endnote ${info.noteNumber ?? ''}`.trim() : chapter ? `${chapter}, in a table` : 'In a table';
+      out.push({ chapter, paragraph: count, label, where });
       return;
     }
     if (label !== 'blank') lastWasHeading = false;
@@ -41,6 +49,7 @@ export function describeLocation(location: Location | undefined): string {
   if (location.label === 'scene-break') return location.chapter ? `${location.chapter}, scene break` : 'Scene break';
   if (location.label === 'blank') return location.chapter ? `${location.chapter}, blank line after paragraph ${location.paragraph}` : `Blank line after paragraph ${location.paragraph}`;
   if (location.label === 'front-matter') return `Front matter, line ${location.paragraph}`;
+  if (location.label === 'note') return location.where ?? 'In a note';
   return location.chapter ? `${location.chapter}, paragraph ${location.paragraph}` : `Paragraph ${location.paragraph}`;
 }
 

@@ -2,7 +2,7 @@
   "name": "manuscript-tool",
   "private": true,
   "version": "0.1.0",
-  "description": "A free manuscript formatting and quality-control tool for authors. Stage 1: foundation.",
+  "description": "A free manuscript formatting and quality-control tool for authors.",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -16,7 +16,9 @@
     "test:stage0": "node --test tests/stage0/*.test.js",
     "test:browser": "playwright test",
     "check-files": "python3 tools/validate_docx.py tests/stage0/output",
-    "icons": "python3 tools/make_icons.py public/icons"
+    "icons": "python3 tools/make_icons.py public/icons",
+    "docx-collection": "python3 tools/make_docx_collection.py tests/fixtures/docx",
+    "check-docx-out": "python3 tools/check_docx_outputs.py tests/output/docx"
   },
   "dependencies": {
     "dompurify": "^3.5.1"

@@ -14,7 +14,9 @@ export type Label =
   | 'chapter-opening'
   | 'scene-opening'
   | 'body'
-  | 'blank';
+  | 'blank'
+  /** Footnotes, endnotes and table cells: text is checked, layout isn't. */
+  | 'note';
 
 export type ParagraphProps = Partial<Pick<Paragraph, 'align' | 'indentFirstPt' | 'spaceAfterPt' | 'spaceBeforePt'>>;
 

@@ -32,7 +32,8 @@
 {#if paragraph.kind === 'rule'}
   <hr class="rule" />
 {:else}
-  <p class="para" class:blank={!paragraph.runs.length} class:heading={paragraph.kind === 'heading'} style={paragraphStyle}>
+  <p class="para" class:blank={!paragraph.runs.length} class:heading={paragraph.kind === 'heading'} class:note={paragraph.part === 'footnote' || paragraph.part === 'endnote'} style={paragraphStyle}>
+    {#if paragraph.part === 'footnote' || paragraph.part === 'endnote'}<span class="note-label">{paragraph.part === 'footnote' ? 'Footnote' : 'Endnote'} {paragraph.noteNumber ?? ''}:</span>{/if}
     {#if paragraph.runs.length}
       {#each paragraph.runs as run, i (i)}<span style={runStyle(run)} class:link={Boolean(run.link)}>{run.text}</span>{/each}
     {:else}
@@ -46,5 +47,7 @@
   .heading { font-weight: inherit; }
   .blank-mark { color: #8a8f8c; font-family: -apple-system, system-ui, sans-serif; font-size: 12px; font-style: italic; }
   .link { color: #1155cc; }
+  .note { font-size: 10pt; border-left: 2px solid #ccc; padding-left: 8px; }
+  .note-label { font-family: -apple-system, system-ui, sans-serif; font-size: 11px; color: #777; margin-right: 4px; }
   .rule { border: 0; border-top: 1px solid #999; margin: 12pt 20%; }
 </style>

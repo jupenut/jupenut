@@ -1,8 +1,10 @@
 <script lang="ts">
   import type { Manuscript } from '../engine/model';
   import { fromClipboardButton, fromPasteEvent, importClipboard, ImportCancelled, type ClipboardContent } from '../lib/paste-import';
+  import { openWordFile, type WordFile } from '../lib/scan-runner';
 
-  let { onimported }: { onimported: (m: Manuscript) => void } = $props();
+  let { onimported }: { onimported: (m: Manuscript, file?: WordFile) => void } = $props();
+  let fileInput: HTMLInputElement | undefined = $state();
 
   let busy = $state(false);
   let progress = $state(0);
@@ -57,6 +59,34 @@
     }
   }
 
+  const MAX_BYTES = 100 * 1024 * 1024;
+
+  async function onFile(event: Event): Promise<void> {
+    const input = event.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    if (file.size > MAX_BYTES) {
+      message = 'That file is over 100 MB, which is far larger than a manuscript. Check it’s the right file.';
+      messageKind = 'bad';
+      return;
+    }
+    busy = true;
+    progress = 0;
+    message = `Opening ${file.name}…`;
+    messageKind = '';
+    try {
+      const bytes = await file.arrayBuffer();
+      const manuscript = await openWordFile(bytes, file.name);
+      onimported(manuscript, { bytes, name: file.name });
+    } catch (error) {
+      message = error instanceof Error ? error.message : String(error);
+      messageKind = 'bad';
+    } finally {
+      busy = false;
+    }
+  }
+
   // The box only receives pastes: typing in it would add text the app never sees.
   function onBeforeInput(event: InputEvent): void {
     if (event.inputType !== 'insertFromPaste') event.preventDefault();
@@ -64,8 +94,19 @@
 </script>
 
 <section aria-labelledby="paste-heading">
-  <h1 id="paste-heading">Check a chapter</h1>
-  <p class="lead">Copy text from Google Docs, Word or Pages, then paste it here. It stays on this device: nothing is uploaded.</p>
+  <h1 id="paste-heading">Check your writing</h1>
+  <p class="lead">Open a Word file, or paste text copied from Google Docs, Word or Pages. It stays on this device: nothing is uploaded.</p>
+
+  <div class="card">
+    <h2>Open a Word file</h2>
+    <p class="note">Best for a whole manuscript. You get back a corrected copy with everything else exactly as it was. From Google Docs, use File &gt; Download &gt; Microsoft Word (.docx).</p>
+    <div class="row">
+      <button type="button" onclick={() => fileInput?.click()} disabled={busy}>Open a Word file</button>
+      <input bind:this={fileInput} type="file" accept=".docx,.doc,.odt,.pages,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="visually-hidden" tabindex="-1" aria-label="Word file" onchange={onFile} />
+    </div>
+  </div>
+
+  <h2 class="or">Or paste text</h2>
 
   <div class="card">
     {#if canUseButton}
@@ -90,7 +131,7 @@
       onbeforeinput={onBeforeInput}
       ondrop={(e) => e.preventDefault()}
     ></div>
-    <p id="paste-hint" class="note">Formatting comes with it: italics, indents, spacing, alignment and fonts. Pasting suits a chapter or two; opening whole Word files is coming in a later update.</p>
+    <p id="paste-hint" class="note">Formatting comes with it: italics, indents, spacing, alignment and fonts. Pasting suits a chapter or two.</p>
 
     {#if busy}
       <div class="progress" role="progressbar" aria-label="Reading" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
@@ -118,4 +159,5 @@
   .paste:empty::before { content: 'Paste here'; color: var(--muted); }
   .paste:focus { border-color: var(--accent); }
   .paste.busy { opacity: 0.6; }
+  .or { margin-top: 20px; }
 </style>

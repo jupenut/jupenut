@@ -31,6 +31,12 @@ jobs:
       - name: Check the Stage 0 test files with Python's own ZIP and XML readers
         run: npm run check-files
 
+      - name: Install LibreOffice, the independent Word-file checker
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libreoffice-writer-nogui
+
+      - name: Check every corrected Word file with Python and LibreOffice
+        run: npm run check-docx-out
+
       - name: Build
         run: npm run build
 

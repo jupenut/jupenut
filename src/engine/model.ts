@@ -19,6 +19,10 @@ export interface Run {
   sizePt: number | null;
   /** Link address, if the text is a link. */
   link: string | null;
+  /** Can't be changed in the file: tracked changes, page-number fields and the like. */
+  locked?: boolean;
+  /** Inside a tracked insertion or deletion. */
+  tracked?: boolean;
 }
 
 export type ParagraphKind =
@@ -48,6 +52,12 @@ export interface Paragraph {
   lineSpacing: number | null;
   /** Starts on a new page. */
   pageBreakBefore?: boolean;
+  /** Where it lives in a Word file. Missing means the main text. */
+  part?: 'body' | 'table' | 'footnote' | 'endnote';
+  /** For footnotes and endnotes, their number in reading order. */
+  noteNumber?: number;
+  /** Holds a Word section break, so it must never be removed. */
+  sectionBreak?: boolean;
   runs: Run[];
 }
 
@@ -61,6 +71,8 @@ export interface ImportNote {
 
 export interface Manuscript {
   source: 'paste' | 'docx';
+  /** For Word files, the name it was opened with. */
+  fileName?: string;
   sourceApp: SourceApp;
   paragraphs: Paragraph[];
   /** Which measurements can be trusted for this source. */
@@ -95,7 +107,9 @@ export function sameFormatting(a: Run, b: Run): boolean {
     a.position === b.position &&
     a.font === b.font &&
     a.sizePt === b.sizePt &&
-    a.link === b.link
+    a.link === b.link &&
+    Boolean(a.locked) === Boolean(b.locked) &&
+    Boolean(a.tracked) === Boolean(b.tracked)
   );
 }
 

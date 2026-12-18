@@ -39,7 +39,7 @@ function trackOutsideRequests(page: Page): string[] {
 test('opens with the paste box and contacts nothing else', async ({ page }) => {
   const outside = trackOutsideRequests(page);
   await page.goto(APP);
-  await expect(page.getByRole('heading', { name: 'Check a chapter' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Check your writing' })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Paste your text here' })).toBeVisible();
   expect(outside).toEqual([]);
 });
@@ -173,7 +173,7 @@ test('works offline after the first visit', async ({ page, context, browserName 
   await expect(page.getByText('Ready to work offline.')).toBeVisible();
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Check a chapter' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Check your writing' })).toBeVisible();
   await page.goto(`${APP}#settings`);
   await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
 });

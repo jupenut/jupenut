@@ -6,14 +6,17 @@
   import { sourceName } from '../engine/paste/detect';
   import { copyFormatted, type PreparedCopy } from '../lib/copy-out';
   import { saveFile } from '../lib/save-file';
-  import { runScan, ScanCancelled } from '../lib/scan-runner';
+  import { runScan, saveCorrectedWordFile, ScanCancelled, type WordFile } from '../lib/scan-runner';
+  import type { SavedWordFile } from '../engine/docx';
   import { prefsState } from '../lib/prefs-state.svelte';
   import type { ScanResult } from '../engine/scan';
   import type { Preferences } from '../engine/prefs';
   import ParagraphView from './ParagraphView.svelte';
   import Results from './Results.svelte';
 
-  let { manuscript = $bindable(), onclear }: { manuscript: Manuscript; onclear: () => void } = $props();
+  let { manuscript = $bindable(), wordFile = null, onclear }: { manuscript: Manuscript; wordFile?: WordFile | null; onclear: () => void } = $props();
+
+  const DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
   const PAGE_SIZE = 200;
   let page = $state(0);
@@ -56,8 +59,38 @@
     }
   }
 
+  // For Word files, the corrected copy is prepared as soon as checking ends, so
+  // tapping Save can hand it straight to the share sheet (Safari requires that).
+  let saved = $state.raw<SavedWordFile | null>(null);
+  let preparing = $state(false);
+  let saveError = $state('');
+  $effect(() => {
+    const result = scan;
+    const file = wordFile;
+    saved = null;
+    saveError = '';
+    if (!result || !file) return;
+    let current = true;
+    preparing = true;
+    const corrections = $state.snapshot(result.decisions.filter((d) => d.outcome === 'corrected').map((d) => d.finding)) as typeof result.decisions[number]['finding'][];
+    saveCorrectedWordFile(file.bytes, file.name, corrections)
+      .then((out) => { if (current) saved = out; })
+      .catch((error) => { if (current) saveError = error instanceof Error ? error.message : String(error); })
+      .finally(() => { if (current) preparing = false; });
+    return () => { current = false; };
+  });
+
+  async function saveWord(): Promise<void> {
+    if (!saved?.bytes) return;
+    const outcome = await saveFile(saved.bytes as BlobPart, saved.name, DOCX_TYPE);
+    if (outcome !== 'cancelled') {
+      copyMessage = `Saved as ${saved.name}. Your original file hasn’t been touched.`;
+      copyKind = 'good';
+    }
+  }
+
   function backToEditing(): void {
-    if (!confirm('Go back to editing? The automatic corrections are set aside; checking again redoes them.')) return;
+    if (!confirm(wordFile ? 'Set all the corrections aside? Checking again redoes them.' : 'Go back to editing? The automatic corrections are set aside; checking again redoes them.')) return;
     scan = null;
     page = 0;
     copyMessage = '';
@@ -140,7 +173,7 @@
 <section aria-labelledby="manuscript-heading">
   <h1 id="manuscript-heading">Your text</h1>
   <p class="lead">
-    Pasted from {sourceName(manuscript.sourceApp)}: {fmt(words)} {words === 1 ? 'word' : 'words'}, {fmt(total)}
+    {manuscript.source === 'docx' ? `Opened ${manuscript.fileName ?? 'a Word file'}` : `Pasted from ${sourceName(manuscript.sourceApp)}`}: {fmt(words)} {words === 1 ? 'word' : 'words'}, {fmt(total)}
     {total === 1 ? 'paragraph' : 'paragraphs'}.
   </p>
 
@@ -160,10 +193,13 @@
       {#if !scan}
         <button type="button" onclick={check} disabled={checking}>Check this text</button>
       {/if}
-      <button type="button" class={scan ? '' : 'secondary'} onclick={copy} disabled={checking}>Copy with formatting</button>
+      {#if scan && wordFile}
+        <button type="button" onclick={saveWord} disabled={!saved?.bytes}>{preparing ? 'Preparing the Word file…' : 'Save corrected Word file'}</button>
+      {/if}
+      <button type="button" class={scan && !wordFile ? '' : 'secondary'} onclick={copy} disabled={checking}>Copy with formatting</button>
       <button type="button" class="secondary" onclick={saveWebPage} disabled={checking}>Save as a web page</button>
       {#if scan}
-        <button type="button" class="secondary" onclick={backToEditing}>Back to editing</button>
+        <button type="button" class="secondary" onclick={backToEditing}>{wordFile ? 'Set corrections aside' : 'Back to editing'}</button>
       {/if}
       <button type="button" class="secondary" onclick={clear} disabled={checking}>Start again</button>
     </div>
@@ -175,7 +211,27 @@
     {/if}
     <p class="status" aria-live="polite">{checkMessage}</p>
     <p class={`status ${copyKind}`} aria-live="polite">{copyMessage}</p>
-    {#if !copyFailed && !scan}
+    {#if scan && wordFile}
+      {#if saved && saved.bytes}
+        <p class="status good">Every integrity check passed: only the corrected characters changed, and everything else in the file is exactly as it was.</p>
+        {#if saved.heldBack.length}
+          <div class="warning" role="note">
+            <strong>{fmt(saved.heldBack.length)} {saved.heldBack.length === 1 ? 'correction wasn’t' : 'corrections weren’t'} made in the file</strong>, because doing so wasn’t safe:
+            <ul>{#each [...new Set(saved.heldBack.map((h) => h.reason))] as reason (reason)}<li>{reason}</li>{/each}</ul>
+          </div>
+        {/if}
+      {:else if saved}
+        <div class="warning" role="alert">
+          <strong>The corrected file failed its integrity checks, so it can’t be saved.</strong> Your original is safe. Please report this:
+          <ul>{#each saved.problems as problem (problem)}<li>{problem}</li>{/each}</ul>
+        </div>
+      {:else if saveError}
+        <p class="status bad" role="alert">The corrected file couldn’t be prepared: {saveError}</p>
+      {/if}
+    {/if}
+    {#if !copyFailed && !scan && wordFile}
+      <p class="note">To change the words themselves, edit the file in Word or Google Docs and open it again.</p>
+    {:else if !copyFailed && !scan}
       <p class="note">Before checking you can make light edits: tap a paragraph to change its words. Formatting on the words you don’t change stays exactly as it was.</p>
     {:else if scan}
       <p class="note">The text below and anything you copy include the automatic corrections. Going through the suggestions one by one, and undoing corrections, arrive in the next update.</p>
@@ -206,7 +262,7 @@
             <button type="button" class="secondary" onclick={() => (editing = null)}>Cancel</button>
           </div>
         </div>
-      {:else if scan}
+      {:else if scan || wordFile}
         <ParagraphView {paragraph} showSizes={shown.reliable.fontSize} />
       {:else}
         <div

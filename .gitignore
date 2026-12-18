@@ -4,3 +4,4 @@ tests/stage0/output/
 test-results/
 playwright-report/
 .DS_Store
+tests/output/

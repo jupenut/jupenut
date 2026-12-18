@@ -80,7 +80,8 @@ export function labelParagraphs(manuscript: Manuscript, texts = manuscript.parag
   for (let i = 0; i < paragraphs.length; i++) {
     const p = paragraphs[i]!;
     const text = texts[i]!;
-    if (p.kind === 'rule') labels[i] = 'scene-break';
+    if (p.part && p.part !== 'body') labels[i] = 'note';
+    else if (p.kind === 'rule') labels[i] = 'scene-break';
     else if (isBlank(text)) labels[i] = 'blank';
     else if (isSceneBreakText(text)) labels[i] = 'scene-break';
     else if ((p.kind === 'heading' && wordsIn(text) <= 15) || isChapterHeadingText(text)) labels[i] = 'chapter-heading';

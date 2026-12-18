@@ -8,7 +8,7 @@
 
   const PAGE = 50;
   const texts = $derived(original.paragraphs.map(paragraphText));
-  const locations = $derived(locate(result.labels, texts));
+  const locations = $derived(locate(result.labels, texts, original.paragraphs));
 
   const count = (outcome: Decision['outcome']) => result.decisions.filter((d) => d.outcome === outcome).length;
   const corrected = $derived(count('corrected'));
