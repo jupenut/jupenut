@@ -1,6 +1,7 @@
 <script lang="ts">
   import BackupWarning from './BackupWarning.svelte';
   const version = __APP_VERSION__;
+  const updated = __BUILD_DATE__;
 </script>
 
 <h1>About</h1>
@@ -66,7 +67,7 @@
 
 <section class="card" aria-labelledby="version-heading">
   <h2 id="version-heading">Version</h2>
-  <p class="note">Version {version}. <a href="lab/">Test pages</a> for capturing clipboard samples and timing Word files.</p>
+  <p class="note">Version {version}, updated {updated}.</p>
 </section>
 
 <section class="card" aria-labelledby="credits-heading">
