@@ -46,6 +46,8 @@ export interface Paragraph {
   spaceAfterPt: number;
   /** Line spacing as a multiple of the font size (1 = single), or null. */
   lineSpacing: number | null;
+  /** Starts on a new page. */
+  pageBreakBefore?: boolean;
   runs: Run[];
 }
 
