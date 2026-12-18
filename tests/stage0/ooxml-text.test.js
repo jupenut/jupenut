@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { scanDocument, decodeEntities, encodeText } from '../site/lib/ooxml-text.js';
-import { findCertainApostrophes } from '../site/lib/apostrophes.js';
-import { applyPatches, verifyXml } from '../site/lib/patch.js';
+import { scanDocument, decodeEntities, encodeText } from '../../public/lab/lib/ooxml-text.js';
+import { findCertainApostrophes } from '../../public/lab/lib/apostrophes.js';
+import { applyPatches, verifyXml } from '../../public/lab/lib/patch.js';
 
 const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 const MC = 'http://schemas.openxmlformats.org/markup-compatibility/2006';

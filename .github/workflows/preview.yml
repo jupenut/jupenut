@@ -1,4 +1,4 @@
-# Runs every test on a pull request, then publishes a preview of it at
+# Runs every check on a pull request, then publishes a preview of it at
 # https://jupenut.github.io/jupenut/pr-preview/pr-NUMBER/ and posts the link
 # on the pull request. The preview is removed when the pull request closes.
 name: Preview pull request
@@ -12,29 +12,31 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: gh-pages
-  cancel-in-progress: false
+  group: preview-${{ github.event.number }}
+  cancel-in-progress: true
 
 jobs:
+  test:
+    if: github.event.action != 'closed'
+    uses: ./.github/workflows/test.yml
+
   preview:
+    needs: test
+    if: always() && (github.event.action == 'closed' || needs.test.result == 'success')
     runs-on: ubuntu-latest
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - uses: actions/download-artifact@v4
         if: github.event.action != 'closed'
         with:
-          node-version: 22
-
-      - name: Run the tests
-        if: github.event.action != 'closed'
-        run: npm test
-
-      - name: Check the test files with Python's own ZIP and XML readers
-        if: github.event.action != 'closed'
-        run: python3 tools/validate_docx.py tests/output
+          name: site
+          path: dist
 
       - name: Publish or remove the preview
         uses: rossjrw/pr-preview-action@v1
         with:
-          source-dir: site
+          source-dir: dist

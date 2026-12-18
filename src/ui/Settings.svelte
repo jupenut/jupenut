@@ -1,0 +1,238 @@
+<script lang="ts">
+  import {
+    CHECKS, DASH_OPTIONS, DIALOGUE_OPTIONS, ELLIPSIS_OPTIONS, SCENE_BREAK_MARKERS,
+    defaultPreferences, exportPreferences, importPreferences, preferencesFileName, ImportError, type CheckMode,
+  } from '../engine/prefs';
+  import { prefsState, replacePreferences } from '../lib/prefs-state.svelte';
+  import { saveFile } from '../lib/save-file';
+
+  const prefs = $derived(prefsState.prefs);
+
+  let backupMessage = $state('');
+  let backupKind: '' | 'good' | 'bad' = $state('');
+  let importWarnings: string[] = $state([]);
+  let newException = $state('');
+  let newExceptionCheck = $state('any');
+  let fileInput: HTMLInputElement | undefined = $state();
+
+  const MODE_LABELS: Record<CheckMode, string> = {
+    auto: 'Correct automatically',
+    review: 'Ask me',
+    ignore: 'Ignore',
+  };
+
+  function setCheck(id: string, mode: CheckMode): void {
+    prefsState.prefs.checks[id] = mode;
+  }
+
+  function addException(event: SubmitEvent): void {
+    event.preventDefault();
+    const text = newException.trim();
+    if (!text) return;
+    if (!prefs.exceptions.some((e) => e.text === text && e.check === newExceptionCheck)) {
+      prefsState.prefs.exceptions.push({ check: newExceptionCheck, text });
+    }
+    newException = '';
+  }
+
+  function removeException(index: number): void {
+    prefsState.prefs.exceptions.splice(index, 1);
+  }
+
+  async function exportFile(): Promise<void> {
+    const outcome = await saveFile(exportPreferences($state.snapshot(prefsState.prefs) as typeof prefs), preferencesFileName(), 'application/json');
+    if (outcome !== 'cancelled') {
+      backupMessage = 'Preferences saved as a file. Keep it somewhere safe, such as Files or iCloud Drive.';
+      backupKind = 'good';
+    }
+  }
+
+  async function importFile(event: Event): Promise<void> {
+    const input = event.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    if (file.size > 1_000_000) {
+      backupMessage = 'That file is too large to be a preferences file.';
+      backupKind = 'bad';
+      return;
+    }
+    try {
+      const { preferences, warnings } = importPreferences(await file.text(), navigator.language);
+      await replacePreferences(preferences);
+      importWarnings = warnings;
+      backupMessage = 'Preferences imported.';
+      backupKind = 'good';
+    } catch (error) {
+      importWarnings = [];
+      backupMessage = error instanceof ImportError ? error.message : 'That file couldn’t be read.';
+      backupKind = 'bad';
+    }
+  }
+
+  async function reset(): Promise<void> {
+    if (!confirm('Reset every setting to its default? Your exceptions will be removed too.')) return;
+    const fresh = defaultPreferences(navigator.language);
+    fresh.ui = { ...prefs.ui };
+    await replacePreferences(fresh);
+    importWarnings = [];
+    backupMessage = 'Settings reset to the defaults.';
+    backupKind = 'good';
+  }
+
+  const checkName = (id: string) => (id === 'any' ? 'Every check' : (CHECKS.find((c) => c.id === id)?.name ?? id));
+
+  const storageText = $derived(
+    prefsState.storeKind === 'memory'
+      ? 'This browser isn’t letting the app save anything, so settings last only until you close it. Export them to keep a copy.'
+      : 'Settings are saved on this device only. Nothing syncs between devices; use Export to move them.',
+  );
+</script>
+
+<h1>Settings</h1>
+<p class="lead">Your house style, and what each check does. Changes save straight away.</p>
+
+{#if prefsState.loadWarnings.length}
+  <div class="warning" role="note"><ul>{#each prefsState.loadWarnings as w (w)}<li>{w}</li>{/each}</ul></div>
+{/if}
+{#if prefsState.saveError}
+  <p class="status bad" role="alert">{prefsState.saveError}</p>
+{/if}
+
+<section class="card" aria-labelledby="style-heading">
+  <h2 id="style-heading">House style</h2>
+
+  <fieldset>
+    <legend>Dialogue</legend>
+    {#each DIALOGUE_OPTIONS as option (option.value)}
+      <label class="choice">
+        <input type="radio" name="dialogue" value={option.value} bind:group={prefsState.prefs.dialogueStyle} />
+        <span><strong>{option.label}</strong><span class="example">{option.example}</span></span>
+      </label>
+    {/each}
+  </fieldset>
+
+  <fieldset>
+    <legend>Dashes</legend>
+    {#each DASH_OPTIONS as option (option.value)}
+      <label class="choice">
+        <input type="radio" name="dash" value={option.value} bind:group={prefsState.prefs.dashStyle} />
+        <span><strong>{option.label}</strong><span class="example">{option.example}</span></span>
+      </label>
+    {/each}
+  </fieldset>
+
+  <fieldset>
+    <legend>Ellipses</legend>
+    {#each ELLIPSIS_OPTIONS as option (option.value)}
+      <label class="choice">
+        <input type="radio" name="ellipsis" value={option.value} bind:group={prefsState.prefs.ellipsisStyle} />
+        <span><strong>{option.label}</strong><span class="example">{option.example}</span></span>
+      </label>
+    {/each}
+  </fieldset>
+
+  <fieldset>
+    <legend>Scene breaks</legend>
+    <label class="stack">
+      <span>Your scene break marker</span>
+      <select bind:value={prefsState.prefs.sceneBreakMarker}>
+        {#each SCENE_BREAK_MARKERS as marker (marker)}<option value={marker}>{marker}</option>{/each}
+        {#if !(SCENE_BREAK_MARKERS as readonly string[]).includes(prefs.sceneBreakMarker)}
+          <option value={prefs.sceneBreakMarker}>{prefs.sceneBreakMarker}</option>
+        {/if}
+      </select>
+    </label>
+    <label class="choice">
+      <input type="checkbox" bind:checked={prefsState.prefs.standardiseSceneBreaks} />
+      <span>Change other scene break styles to this marker</span>
+    </label>
+  </fieldset>
+</section>
+
+<section class="card" aria-labelledby="checks-heading">
+  <h2 id="checks-heading">Checks</h2>
+  <p class="note">“Correct automatically” only ever corrects certain cases. Anything uncertain still comes to you for review.</p>
+  <ul class="checks">
+    {#each CHECKS as check (check.id)}
+      <li>
+        <div class="check-text">
+          <span class="check-name" id={`check-${check.id}`}>{check.name}</span>
+          <span class="note">{check.safeguard}</span>
+        </div>
+        <select aria-labelledby={`check-${check.id}`} value={prefs.checks[check.id]} onchange={(e) => setCheck(check.id, e.currentTarget.value as CheckMode)}>
+          {#each ['auto', 'review', 'ignore'] as const as mode (mode)}
+            {#if mode !== 'auto' || check.allowAuto}
+              <option value={mode}>{MODE_LABELS[mode]}</option>
+            {/if}
+          {/each}
+        </select>
+      </li>
+    {/each}
+  </ul>
+</section>
+
+<section class="card" aria-labelledby="exceptions-heading">
+  <h2 id="exceptions-heading">Permanent exceptions</h2>
+  <p class="note">Text that should always be left alone, such as ’em, a character’s name with unusual punctuation, or a deliberate ?!. You’ll also be able to add these while reviewing.</p>
+  {#if prefs.exceptions.length}
+    <ul class="exceptions">
+      {#each prefs.exceptions as exception, i (exception.check + exception.text)}
+        <li>
+          <span><code>{exception.text}</code> <span class="note">· {checkName(exception.check)}</span></span>
+          <button type="button" class="link" onclick={() => removeException(i)} aria-label={`Remove exception ${exception.text}`}>Remove</button>
+        </li>
+      {/each}
+    </ul>
+  {:else}
+    <p class="note">None yet.</p>
+  {/if}
+  <form class="row" onsubmit={addException}>
+    <label class="stack grow">
+      <span>Text to leave alone</span>
+      <input type="text" bind:value={newException} maxlength="200" autocapitalize="off" autocomplete="off" spellcheck="false" />
+    </label>
+    <label class="stack">
+      <span>For</span>
+      <select bind:value={newExceptionCheck}>
+        <option value="any">Every check</option>
+        {#each CHECKS as check (check.id)}<option value={check.id}>{check.name}</option>{/each}
+      </select>
+    </label>
+    <button type="submit" class="secondary" disabled={!newException.trim()}>Add</button>
+  </form>
+</section>
+
+<section class="card" aria-labelledby="backup-heading">
+  <h2 id="backup-heading">Back up your settings</h2>
+  <p class="note">{storageText} Safari can clear saved data from sites you haven’t visited for a while, so an exported copy is worth keeping.</p>
+  <div class="row">
+    <button type="button" onclick={exportFile}>Export preferences</button>
+    <button type="button" class="secondary" onclick={() => fileInput?.click()}>Import preferences</button>
+    <input bind:this={fileInput} type="file" accept=".json,application/json" class="visually-hidden" tabindex="-1" aria-hidden="true" onchange={importFile} />
+  </div>
+  <p class={`status ${backupKind}`} aria-live="polite">{backupMessage}</p>
+  {#if importWarnings.length}
+    <div class="warning" role="note"><ul>{#each importWarnings as w (w)}<li>{w}</li>{/each}</ul></div>
+  {/if}
+  <div class="row"><button type="button" class="link" onclick={reset}>Reset everything to the defaults</button></div>
+</section>
+
+<style>
+  fieldset { border: 0; padding: 0; margin: 0 0 18px; }
+  legend { font-weight: 700; margin-bottom: 6px; padding: 0; }
+  .choice { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; cursor: pointer; min-height: 44px; }
+  .choice input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+  .choice strong { font-weight: 600; display: block; }
+  .example { display: block; color: var(--muted); font-family: 'Times New Roman', Times, serif; font-size: 17px; }
+  .stack { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
+  .grow { flex: 1 1 200px; }
+  .checks { list-style: none; padding: 0; margin: 0; }
+  .checks li { display: flex; gap: 12px; justify-content: space-between; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .check-text { display: grid; flex: 1 1 260px; }
+  .check-name { font-weight: 600; }
+  .checks select { flex: 0 0 auto; width: 220px; max-width: 100%; }
+  .exceptions { list-style: none; padding: 0; margin: 0 0 8px; }
+  .exceptions li { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
+  code { font-size: 17px; font-family: 'Times New Roman', Times, serif; background: var(--soft); padding: 1px 6px; border-radius: 6px; }
+</style>

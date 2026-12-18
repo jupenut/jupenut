@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { generateManuscript, generateSampler } from '../site/lib/generate.js';
-import { roundTrip } from '../site/lib/pipeline.js';
-import { readZip, extract } from '../site/lib/zip.js';
-import { scanDocument } from '../site/lib/ooxml-text.js';
+import { generateManuscript, generateSampler } from '../../public/lab/lib/generate.js';
+import { roundTrip } from '../../public/lab/lib/pipeline.js';
+import { readZip, extract } from '../../public/lab/lib/zip.js';
+import { scanDocument } from '../../public/lab/lib/ooxml-text.js';
 
 // Files written here are checked afterwards by tools/validate_docx.py,
 // which uses Python's own ZIP and XML readers as an independent second opinion.

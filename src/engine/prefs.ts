@@ -1,0 +1,207 @@
+// Preferences: the author's house style and how each check behaves.
+// Kept permanently on the device, separately from manuscripts, and exportable
+// as a small file so they survive Safari clearing its storage.
+
+export type CheckMode = 'auto' | 'review' | 'ignore';
+
+export interface CheckInfo {
+  id: string;
+  name: string;
+  /** What it guards against false alarms with, from the plan. */
+  safeguard: string;
+  defaultMode: CheckMode;
+  /** Some checks can only ever ask: they never correct on their own. */
+  allowAuto: boolean;
+}
+
+export const CHECKS: readonly CheckInfo[] = [
+  { id: 'straight-quotes', name: 'Straight quotes', defaultMode: 'auto', allowAuto: true, safeguard: 'Only certain cases are corrected automatically; anything ambiguous goes to review.' },
+  { id: 'straight-apostrophes', name: 'Straight apostrophes', defaultMode: 'auto', allowAuto: true, safeguard: 'Known elisions are recognised; possessives in single-quote dialogue go to review.' },
+  { id: 'wrong-way-apostrophes', name: 'Wrong-way apostrophes', defaultMode: 'auto', allowAuto: true, safeguard: 'Only known elisions such as ’tis and ’em are corrected automatically.' },
+  { id: 'three-full-stops', name: 'Three full stops', defaultMode: 'auto', allowAuto: true, safeguard: 'Follows your ellipsis setting; four dots go to review.' },
+  { id: 'dash-spacing', name: 'Dash spacing', defaultMode: 'auto', allowAuto: true, safeguard: 'Follows your dash setting; dashes ending interrupted speech are left alone.' },
+  { id: 'mixed-dashes', name: 'Mixed dashes', defaultMode: 'review', allowAuto: true, safeguard: 'Number ranges and hyphenated words are excluded.' },
+  { id: 'repeated-punctuation', name: 'Repeated punctuation', defaultMode: 'review', allowAuto: true, safeguard: '?!, !? and punctuation before closing quotes are allowed.' },
+  { id: 'missing-space', name: 'Missing space after punctuation', defaultMode: 'review', allowAuto: true, safeguard: 'Decimals, times, initials, abbreviations and web addresses are excluded.' },
+  { id: 'space-before-punctuation', name: 'Space before punctuation', defaultMode: 'auto', allowAuto: true, safeguard: 'Automatic for commas and full stops only; spaces before opening quotes, dashes and ellipses are excluded.' },
+  { id: 'unmatched-pairs', name: 'Unmatched quotes and brackets', defaultMode: 'review', allowAuto: false, safeguard: 'Speech running over several paragraphs is recognised.' },
+  { id: 'trailing-spaces', name: 'Trailing spaces', defaultMode: 'auto', allowAuto: true, safeguard: 'Only plain spaces at the end of a paragraph.' },
+  { id: 'double-spaces', name: 'Double spaces', defaultMode: 'auto', allowAuto: true, safeguard: 'Spaces at the start of a paragraph are left to the indent check.' },
+  { id: 'blank-paragraphs', name: 'Blank paragraphs', defaultMode: 'review', allowAuto: false, safeguard: 'Blank lines used as scene breaks are recognised.' },
+  { id: 'paragraph-spacing', name: 'Paragraph spacing', defaultMode: 'review', allowAuto: true, safeguard: 'Compared with your manuscript’s own body text.' },
+  { id: 'first-line-indent', name: 'First-line indent', defaultMode: 'review', allowAuto: true, safeguard: 'Chapter and scene openings, headings and front matter are excluded.' },
+  { id: 'tab-indents', name: 'Tabs or spaces as indents', defaultMode: 'review', allowAuto: true, safeguard: 'Converted only when the result looks identical.' },
+  { id: 'alignment', name: 'Alignment', defaultMode: 'review', allowAuto: true, safeguard: 'Headings, scene breaks and front matter are excluded.' },
+  { id: 'fonts', name: 'Fonts', defaultMode: 'review', allowAuto: true, safeguard: 'Italic and bold emphasis is never flagged.' },
+  { id: 'chapter-headings', name: 'Chapter headings', defaultMode: 'review', allowAuto: true, safeguard: 'Learns your manuscript’s own heading pattern.' },
+  { id: 'scene-breaks', name: 'Scene breaks', defaultMode: 'review', allowAuto: true, safeguard: 'Changed to your marker only when you switch that on under House style.' },
+  { id: 'chapter-numbering', name: 'Chapter numbering', defaultMode: 'review', allowAuto: true, safeguard: 'Reads 12, Twelve and XII.' },
+  { id: 'page-breaks', name: 'Page breaks', defaultMode: 'review', allowAuto: false, safeguard: 'Section breaks are never removed.' },
+];
+
+export type DialogueStyle = 'double' | 'single';
+export type DashStyle = 'em-closed' | 'em-spaced' | 'en-spaced';
+export type EllipsisStyle = 'character' | 'spaced';
+
+export interface PermanentException {
+  /** A check id, or 'any' for every check. */
+  check: string;
+  /** The exact text to leave alone, such as ’em or ?!. */
+  text: string;
+}
+
+export interface Preferences {
+  version: 1;
+  dialogueStyle: DialogueStyle;
+  dashStyle: DashStyle;
+  ellipsisStyle: EllipsisStyle;
+  sceneBreakMarker: string;
+  standardiseSceneBreaks: boolean;
+  checks: Record<string, CheckMode>;
+  exceptions: PermanentException[];
+  ui: {
+    installGuideDismissed: boolean;
+  };
+}
+
+export const DIALOGUE_OPTIONS: ReadonlyArray<{ value: DialogueStyle; label: string; example: string }> = [
+  { value: 'double', label: 'Double quotes', example: '“Come here,” she said. “He said ‘no’.”' },
+  { value: 'single', label: 'Single quotes', example: '‘Come here,’ she said. ‘He said “no”.’' },
+];
+
+export const DASH_OPTIONS: ReadonlyArray<{ value: DashStyle; label: string; example: string }> = [
+  { value: 'em-closed', label: 'Em dash, no spaces', example: 'word—word' },
+  { value: 'em-spaced', label: 'Em dash with spaces', example: 'word — word' },
+  { value: 'en-spaced', label: 'En dash with spaces (common in UK books)', example: 'word – word' },
+];
+
+export const ELLIPSIS_OPTIONS: ReadonlyArray<{ value: EllipsisStyle; label: string; example: string }> = [
+  { value: 'character', label: 'One ellipsis character', example: 'and then…' },
+  { value: 'spaced', label: 'Spaced full stops', example: 'and then . . .' },
+];
+
+export const SCENE_BREAK_MARKERS = ['* * *', '***', '#', '⁂', '~'] as const;
+
+export function defaultPreferences(language = 'en-GB'): Preferences {
+  const checks: Record<string, CheckMode> = {};
+  for (const check of CHECKS) checks[check.id] = check.defaultMode;
+  return {
+    version: 1,
+    // British publishing mostly uses single quotes for dialogue; elsewhere double.
+    dialogueStyle: /^en-(GB|IE|AU|NZ)/i.test(language) ? 'single' : 'double',
+    dashStyle: 'em-closed',
+    ellipsisStyle: 'character',
+    sceneBreakMarker: '* * *',
+    standardiseSceneBreaks: false,
+    checks,
+    exceptions: [],
+    ui: { installGuideDismissed: false },
+  };
+}
+
+const oneOf = <T extends string>(value: unknown, options: readonly T[], fallback: T): T =>
+  typeof value === 'string' && (options as readonly string[]).includes(value) ? (value as T) : fallback;
+
+export interface ValidationResult {
+  preferences: Preferences;
+  /** Plain-English notes on anything that was ignored or reset. */
+  warnings: string[];
+}
+
+/**
+ * Accepts anything (stored data, an imported file) and returns valid
+ * preferences. Unknown or broken values fall back to the defaults, with a
+ * warning, so a damaged file can never break the app.
+ */
+export function validatePreferences(input: unknown, language = 'en-GB'): ValidationResult {
+  const defaults = defaultPreferences(language);
+  const warnings: string[] = [];
+  if (!input || typeof input !== 'object') {
+    return { preferences: defaults, warnings: ['No preferences were found, so the defaults are used.'] };
+  }
+  const raw = input as Record<string, unknown>;
+  if (raw.version !== undefined && raw.version !== 1) {
+    warnings.push('These preferences come from a newer version of the app. Settings it doesn’t recognise were skipped.');
+  }
+
+  const pick = <T extends string>(key: keyof Preferences, options: readonly T[], fallback: T, label: string): T => {
+    const value = raw[key];
+    const chosen = oneOf(value, options, fallback);
+    if (value !== undefined && chosen !== value) warnings.push(`${label} wasn’t recognised, so the default is used.`);
+    return chosen;
+  };
+
+  const checks: Record<string, CheckMode> = { ...defaults.checks };
+  if (raw.checks && typeof raw.checks === 'object') {
+    for (const [id, mode] of Object.entries(raw.checks as Record<string, unknown>)) {
+      const info = CHECKS.find((c) => c.id === id);
+      if (!info) continue;
+      const valid = oneOf(mode, ['auto', 'review', 'ignore'] as const, info.defaultMode);
+      if (valid === 'auto' && !info.allowAuto) {
+        checks[id] = 'review';
+        warnings.push(`“${info.name}” can’t correct automatically, so it’s set to review.`);
+      } else {
+        checks[id] = valid;
+      }
+    }
+  }
+
+  const exceptions: PermanentException[] = [];
+  if (Array.isArray(raw.exceptions)) {
+    for (const item of raw.exceptions) {
+      if (!item || typeof item !== 'object') continue;
+      const { check, text } = item as Record<string, unknown>;
+      if (typeof text !== 'string' || !text.trim() || text.length > 200) continue;
+      const checkId = typeof check === 'string' && (check === 'any' || CHECKS.some((c) => c.id === check)) ? check : 'any';
+      if (!exceptions.some((e) => e.check === checkId && e.text === text)) exceptions.push({ check: checkId, text });
+    }
+  }
+
+  const marker = typeof raw.sceneBreakMarker === 'string' && raw.sceneBreakMarker.trim() && raw.sceneBreakMarker.length <= 20
+    ? raw.sceneBreakMarker.trim()
+    : defaults.sceneBreakMarker;
+
+  const ui = raw.ui && typeof raw.ui === 'object' ? (raw.ui as Record<string, unknown>) : {};
+
+  return {
+    preferences: {
+      version: 1,
+      dialogueStyle: pick('dialogueStyle', ['double', 'single'] as const, defaults.dialogueStyle, 'The dialogue style'),
+      dashStyle: pick('dashStyle', ['em-closed', 'em-spaced', 'en-spaced'] as const, defaults.dashStyle, 'The dash style'),
+      ellipsisStyle: pick('ellipsisStyle', ['character', 'spaced'] as const, defaults.ellipsisStyle, 'The ellipsis style'),
+      sceneBreakMarker: marker,
+      standardiseSceneBreaks: raw.standardiseSceneBreaks === true,
+      checks,
+      exceptions,
+      ui: { installGuideDismissed: ui.installGuideDismissed === true },
+    },
+    warnings,
+  };
+}
+
+// ---------- Export and import ----------
+
+const FILE_KIND = 'manuscript-tool-preferences';
+
+export function exportPreferences(preferences: Preferences, now = new Date()): string {
+  return JSON.stringify({ kind: FILE_KIND, exportedAt: now.toISOString(), preferences }, null, 2);
+}
+
+export class ImportError extends Error {}
+
+export function importPreferences(fileText: string, language = 'en-GB'): ValidationResult {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(fileText);
+  } catch {
+    throw new ImportError('That file isn’t a preferences file from this app.');
+  }
+  if (!parsed || typeof parsed !== 'object' || (parsed as Record<string, unknown>).kind !== FILE_KIND) {
+    throw new ImportError('That file isn’t a preferences file from this app.');
+  }
+  return validatePreferences((parsed as Record<string, unknown>).preferences, language);
+}
+
+export function preferencesFileName(now = new Date()): string {
+  return `Manuscript tool preferences ${now.toISOString().slice(0, 10)}.json`;
+}

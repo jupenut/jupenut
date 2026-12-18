@@ -1,0 +1,108 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import type { Manuscript } from './engine/model';
+  import { initPreferences, prefsState } from './lib/prefs-state.svelte';
+  import PasteArea from './ui/PasteArea.svelte';
+  import ManuscriptView from './ui/ManuscriptView.svelte';
+  import Settings from './ui/Settings.svelte';
+  import About from './ui/About.svelte';
+  import InstallGuide from './ui/InstallGuide.svelte';
+  import UpdatePrompt from './ui/UpdatePrompt.svelte';
+
+  type Screen = 'check' | 'settings' | 'about';
+  const screenFromHash = (): Screen => {
+    const hash = location.hash.replace('#', '');
+    return hash === 'settings' || hash === 'about' ? hash : 'check';
+  };
+
+  let screen: Screen = $state(screenFromHash());
+  let manuscript: Manuscript | null = $state(null);
+
+  onMount(() => {
+    initPreferences();
+    const onHash = () => {
+      screen = screenFromHash();
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  });
+
+  const tabs: Array<{ id: Screen; label: string }> = [
+    { id: 'check', label: 'Check text' },
+    { id: 'settings', label: 'Settings' },
+    { id: 'about', label: 'About' },
+  ];
+</script>
+
+<header class="top">
+  <div class="inner">
+    <a class="brand" href="#check">Manuscript tool</a>
+    <nav aria-label="Main">
+      {#each tabs as tab (tab.id)}
+        <a href={`#${tab.id}`} aria-current={screen === tab.id ? 'page' : undefined}>{tab.label}</a>
+      {/each}
+    </nav>
+  </div>
+</header>
+
+<main>
+  <UpdatePrompt />
+  {#if prefsState.ready}
+    <InstallGuide />
+  {/if}
+
+  {#if screen === 'check'}
+    {#if manuscript}
+      <ManuscriptView bind:manuscript onclear={() => (manuscript = null)} />
+    {:else}
+      <PasteArea onimported={(m) => (manuscript = m)} />
+    {/if}
+  {:else if screen === 'settings'}
+    <Settings />
+  {:else}
+    <About />
+  {/if}
+</main>
+
+<style>
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+    padding-top: env(safe-area-inset-top);
+  }
+  .inner {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand { font-weight: 700; color: var(--ink); text-decoration: none; font-size: 17px; }
+  nav { display: flex; gap: 4px; }
+  nav a {
+    padding: 8px 12px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 15px;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+  }
+  nav a[aria-current='page'] { background: var(--soft); color: var(--ink); }
+  main {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 12px max(16px, env(safe-area-inset-right)) calc(64px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+</style>
