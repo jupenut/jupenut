@@ -32,14 +32,8 @@
 {#if paragraph.kind === 'rule'}
   <hr class="rule" />
 {:else}
-  <p class="para" class:blank={!paragraph.runs.length} class:heading={paragraph.kind === 'heading'} class:note={paragraph.part === 'footnote' || paragraph.part === 'endnote'} style={paragraphStyle}>
-    {#if paragraph.part === 'footnote' || paragraph.part === 'endnote'}<span class="note-label">{paragraph.part === 'footnote' ? 'Footnote' : 'Endnote'} {paragraph.noteNumber ?? ''}:</span>{/if}
-    {#if paragraph.runs.length}
-      {#each paragraph.runs as run, i (i)}<span style={runStyle(run)} class:link={Boolean(run.link)}>{run.text}</span>{/each}
-    {:else}
-      <span class="blank-mark">(blank line)</span>
-    {/if}
-  </p>
+  <!-- Written on one line on purpose: the text keeps its spaces exactly (so the checks' spacing shows), and any gap here would show as a space. -->
+  <p class="para" class:blank={!paragraph.runs.length} class:heading={paragraph.kind === 'heading'} class:note={paragraph.part === 'footnote' || paragraph.part === 'endnote'} style={paragraphStyle}>{#if paragraph.part === 'footnote' || paragraph.part === 'endnote'}<span class="note-label">{paragraph.part === 'footnote' ? 'Footnote' : 'Endnote'} {paragraph.noteNumber ?? ''}:</span>{/if}{#if paragraph.runs.length}{#each paragraph.runs as run, i (i)}<span style={runStyle(run)} class:link={Boolean(run.link)}>{run.text}</span>{/each}{:else}<span class="blank-mark">(blank line)</span>{/if}</p>
 {/if}
 
 <style>

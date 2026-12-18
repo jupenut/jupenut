@@ -196,3 +196,10 @@ test('every Home Screen icon the page names can be loaded', async ({ page, reque
     expect(response.headers()['content-type']).toContain('image/png');
   }
 });
+
+test('paragraphs in the preview start exactly where their text starts, with no stray space', async ({ page }) => {
+  await page.goto(APP);
+  await paste(page, '<p style="margin:0;text-indent:0">First paragraph.</p><p style="margin:0;text-indent:0"><br></p><p style="margin:0;text-indent:0">Second.</p>', 'x');
+  const texts = await page.locator('.sheet .para').allTextContents();
+  expect(texts).toEqual(['First paragraph.', '(blank line)', 'Second.']);
+});
