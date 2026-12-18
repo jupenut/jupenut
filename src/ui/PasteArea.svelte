@@ -1,4 +1,5 @@
 <script lang="ts">
+  import BackupWarning from './BackupWarning.svelte';
   import type { Manuscript } from '../engine/model';
   import { fromClipboardButton, fromPasteEvent, importClipboard, ImportCancelled, type ClipboardContent } from '../lib/paste-import';
   import { openWordFile, type WordFile } from '../lib/scan-runner';
@@ -95,7 +96,8 @@
 
 <section aria-labelledby="paste-heading">
   <h1 id="paste-heading">Check your writing</h1>
-  <p class="lead">Open a Word file, or paste text copied from Google Docs, Word or Pages. It stays on this device: nothing is uploaded.</p>
+  <p class="lead">Open a Word file, or paste text copied from Google Docs, Word or Pages. It stays on this device: nothing is uploaded, and no AI reads it.</p>
+  <BackupWarning />
 
   <div class="card">
     <h2>Open a Word file</h2>

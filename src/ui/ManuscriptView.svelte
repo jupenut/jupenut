@@ -1,4 +1,5 @@
 <script lang="ts">
+  import BackupWarning from './BackupWarning.svelte';
   import { tick } from 'svelte';
   import { paragraphText, wordCount, type Manuscript } from '../engine/model';
   import { editParagraphText } from '../engine/edit';
@@ -295,6 +296,7 @@
   {/if}
 
   <div class="card actions">
+    {#if scan}<BackupWarning size="compact" />{/if}
     <div class="row">
       {#if !scan}
         <button type="button" onclick={check} disabled={checking}>Check this text</button>

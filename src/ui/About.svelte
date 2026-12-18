@@ -1,24 +1,71 @@
 <script lang="ts">
+  import BackupWarning from './BackupWarning.svelte';
   const version = __APP_VERSION__;
 </script>
 
 <h1>About</h1>
-<p class="lead">A free tool that finds and fixes formatting problems in a manuscript, such as straight quotes, stray spaces and inconsistent indents, without disturbing your own formatting.</p>
+<p class="lead">A free tool for authors. It finds the small formatting problems that slip into a manuscript, such as straight quotes, stray spaces, uneven indents and inconsistent chapter headings, and fixes them without disturbing anything else.</p>
+
+<BackupWarning size="full" />
 
 <section class="card" aria-labelledby="privacy-heading">
-  <h2 id="privacy-heading">Your writing stays on this device</h2>
+  <h2 id="privacy-heading">Your writing stays yours</h2>
   <ul>
-    <li>There’s no server. Nothing exists that could receive your text.</li>
+    <li><strong>No AI reads your manuscript.</strong> Every check is a set of ordinary rules written in code, like a spell checker, and runs on your own phone or computer. No AI model sees your text, here or anywhere else.</li>
+    <li><strong>Nothing is used to train AI.</strong> Your text never leaves your device, so there’s nothing that could be collected, stored or used to train anything.</li>
+    <li><strong>No uploading.</strong> There’s no server. Nothing exists that could receive your text.</li>
     <li>The app blocks itself from connecting anywhere except its own address, so even a faulty part couldn’t send text out.</li>
-    <li>No analytics, adverts, outside fonts or outside scripts.</li>
-    <li>After your first visit it works in aeroplane mode, so you can check this for yourself.</li>
-    <li>Settings are kept on this device only, and nothing syncs between devices.</li>
+    <li>No accounts, analytics, adverts, outside fonts or outside scripts.</li>
+    <li>After your first visit it works in aeroplane mode, so you can check all this for yourself: turn off your connection and it still works.</li>
+    <li>Settings and unfinished work are kept on this device only. Nothing syncs between devices.</li>
   </ul>
 </section>
 
-<section class="card" aria-labelledby="status-heading">
-  <h2 id="status-heading">What works so far</h2>
-  <p>Opening Word files and pasting formatted text, all 23 checks (including British or American spelling) with automatic corrections when they’re certain, going through suggestions one by one with undo and before-and-after views, reports, saving a corrected Word file or copying the text back out, settings with backup, offline use, picking up where you left off after closing the app, and long manuscripts.</p>
+<section class="card" aria-labelledby="how-heading">
+  <h2 id="how-heading">How to use it</h2>
+  <h3>With a Word file (best for a whole manuscript)</h3>
+  <ol>
+    <li>From Google Docs, use File &gt; Download &gt; Microsoft Word (.docx). From Pages, export it as a Word file.</li>
+    <li>On the start screen, tap <strong>Open a Word file</strong> and choose it.</li>
+    <li>Tap <strong>Check this text</strong>, then go through anything it asks you about.</li>
+    <li>Tap <strong>Save corrected Word file</strong>. You get a new file ending in “_Corrected”; your original file isn’t touched.</li>
+  </ol>
+  <h3>By pasting (good for a chapter or two)</h3>
+  <ol>
+    <li>Copy your text from Google Docs, Word or Pages and paste it into the box on the start screen. Italics, indents and spacing come with it.</li>
+    <li>Tap <strong>Check this text</strong> and go through anything it asks you about.</li>
+    <li>Tap <strong>Copy with formatting</strong> and paste the result where you want it, ideally into a new document first so you can compare.</li>
+  </ol>
+</section>
+
+<section class="card" aria-labelledby="review-heading">
+  <h2 id="review-heading">Reviewing</h2>
+  <p>Fixes that are certain, such as turning straight quotes curly, are made for you. Anything that could be deliberate comes to you instead, with the reason. For each one you can:</p>
+  <ul>
+    <li><strong>Accept</strong> the suggestion, or <strong>Ignore</strong> it just there.</li>
+    <li><strong>Ignore all like this</strong> to skip every identical case in this manuscript.</li>
+    <li><strong>Always ignore</strong>, so it’s never flagged again, such as a character’s name or a spelling you chose.</li>
+  </ul>
+  <p>Every change can be undone and redone. The <strong>Corrections</strong> tab lists everything that changed, and <strong>Before and after</strong> shows each changed paragraph side by side. You can save a report of the changes as a spreadsheet or a web page.</p>
+  <p>If you close the app part way through, it offers to carry on where you left off for 7 days.</p>
+</section>
+
+<section class="card" aria-labelledby="checks-heading">
+  <h2 id="checks-heading">What it checks</h2>
+  <ul>
+    <li><strong>Quotes and apostrophes:</strong> straight quotes and apostrophes, apostrophes facing the wrong way (’tis, rock ’n’ roll), and quotes or brackets that are opened but never closed.</li>
+    <li><strong>Punctuation:</strong> three full stops instead of an ellipsis, dash spacing, a mix of dash styles, doubled punctuation, a missing space after punctuation and a stray space before it.</li>
+    <li><strong>Spaces:</strong> double spaces, spaces at the end of a paragraph, tabs or spaces used as indents, and blank paragraphs.</li>
+    <li><strong>Layout:</strong> paragraph spacing, first-line indents, alignment and fonts, compared with the rest of your manuscript.</li>
+    <li><strong>Structure:</strong> chapter headings, chapter numbering, scene breaks and page breaks.</li>
+    <li><strong>Spelling (optional):</strong> American spellings in British English, or the other way round. Choose under Settings &gt; Spelling.</li>
+  </ul>
+  <p>Under Settings you can choose your house style (dialogue quotes, dashes, ellipses, scene break marker and spelling) and set each check to correct automatically, ask you, or be ignored. Use <strong>Export preferences</strong> to keep a copy of your settings or move them to another device.</p>
+  <p class="note">It isn’t a grammar or general spelling checker, and it never rewrites your sentences.</p>
+</section>
+
+<section class="card" aria-labelledby="version-heading">
+  <h2 id="version-heading">Version</h2>
   <p class="note">Version {version}. <a href="lab/">Test pages</a> for capturing clipboard samples and timing Word files.</p>
 </section>
 
@@ -29,6 +76,7 @@
 </section>
 
 <style>
-  ul { padding-left: 20px; margin: 0; }
+  ul, ol { padding-left: 20px; margin: 0 0 10px; }
   li { margin-bottom: 6px; }
+  h3 { font-size: 1rem; margin: 14px 0 6px; }
 </style>
