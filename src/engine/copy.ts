@@ -51,7 +51,10 @@ function runHtml(run: Run, includeSize: boolean): string {
 
 export function paragraphHtml(p: Paragraph, includeSize: boolean): string {
   if (p.kind === 'rule') return '<hr>';
-  const tag = p.kind === 'heading' && p.headingLevel ? `h${p.headingLevel}` : 'p';
+  // Paragraphs are written as <div> blocks: the Google Docs app on iPhone drops
+  // blank lines written as <p><br></p>, but keeps <div><br></div> (tested on
+  // an iPhone in December 2026). This adds no characters to the text.
+  const tag = p.kind === 'heading' && p.headingLevel ? `h${p.headingLevel}` : 'div';
   const content = p.runs.length ? p.runs.map((run) => runHtml(run, includeSize)).join('') : '<br>';
   return `<${tag} style="${paragraphStyle(p)}">${content}</${tag}>`;
 }
@@ -62,8 +65,7 @@ export function paragraphHtml(p: Paragraph, includeSize: boolean): string {
  */
 export function toHtml(manuscript: Manuscript): string {
   const includeSize = manuscript.reliable.fontSize;
-  // Bare paragraphs, with no wrapper: the same shape as the Stage 0 copy test,
-  // which kept every paragraph when pasted into the Google Docs app.
+  // Bare paragraphs, with no wrapper around them.
   return manuscript.paragraphs.map((p) => paragraphHtml(p, includeSize)).join('');
 }
 

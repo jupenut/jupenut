@@ -23,7 +23,7 @@ describe('copying out', () => {
 
   it('writes paragraph formatting as inline styles', () => {
     const html = paragraphHtml(p, true);
-    expect(html).toMatch(/^<p style="margin-top:0pt;margin-bottom:12pt;margin-left:0pt;margin-right:0pt;text-indent:36pt;text-align:left;color:#000000;line-height:2">/);
+    expect(html).toMatch(/^<div style="margin-top:0pt;margin-bottom:12pt;margin-left:0pt;margin-right:0pt;text-indent:36pt;text-align:left;color:#000000;line-height:2">/);
   });
 
   it('escapes text and link addresses', () => {
@@ -41,6 +41,11 @@ describe('copying out', () => {
     expect(toHtml(manuscript([p], true))).toContain('font-size:12pt');
   });
 
+  it('writes blank lines the way the Google Docs app keeps them', () => {
+    const html = toHtml(manuscript([{ ...base, runs: [] }]));
+    expect(html).toMatch(/^<div style="[^"]*"><br><\/div>$/);
+  });
+
   it('keeps blank paragraphs, line breaks, headings and rules', () => {
     const html = toHtml(
       manuscript([
@@ -51,14 +56,14 @@ describe('copying out', () => {
       ]),
     );
     expect(html).toContain('<h1 ');
-    expect(html).toContain('><br></p>');
+    expect(html).toContain('><br></div>');
     expect(html).toContain('one<br>two');
     expect(html).toContain('<hr>');
   });
 
   it('writes bare paragraphs with no wrapper around them', () => {
     const html = toHtml(manuscript([{ ...base, runs: [plainRun('A')] }, { ...base, runs: [plainRun('B')] }]));
-    expect(html).toMatch(/^<p style="[^"]*">A<\/p><p style="[^"]*">B<\/p>$/);
+    expect(html).toMatch(/^<div style="[^"]*">A<\/div><div style="[^"]*">B<\/div>$/);
   });
 
   it('writes plain text one paragraph per line', () => {

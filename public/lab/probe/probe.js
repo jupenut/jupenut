@@ -376,3 +376,20 @@ for (const button of document.querySelectorAll('[data-blank]')) {
     }
   });
 }
+
+// The same sample written the way the app now copies: paragraphs as <div>
+// blocks, which the Google Docs app on iPhone keeps blank lines for.
+$('copyOutDivs').addEventListener('click', async () => {
+  const html = SAMPLE_HTML.replace(/<p /g, '<div ').replace(/<\/p>/g, '</div>');
+  try {
+    await navigator.clipboard.write([
+      new ClipboardItem({
+        'text/html': new Blob([html], { type: 'text/html' }),
+        'text/plain': new Blob([SAMPLE_TEXT], { type: 'text/plain' }),
+      }),
+    ]);
+    setStatus('copyStatus', 'Copied the app’s way. Paste it into Google Docs and check the list below.', 'good');
+  } catch {
+    setStatus('copyStatus', 'This browser blocked copying with formatting.', 'bad');
+  }
+});
