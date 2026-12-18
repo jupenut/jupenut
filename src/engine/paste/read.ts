@@ -166,6 +166,7 @@ export function* readRendered(doc: Document, styleOf: StyleOf): Generator<ReadPr
       spaceBeforePt: leaf ? toPt(s.marginTop) : 0,
       spaceAfterPt: leaf ? toPt(s.marginBottom) : 0,
       lineSpacing,
+      ...(leaf && (s.breakBefore === 'page' || s.pageBreakBefore === 'always') ? { pageBreakBefore: true } : {}),
     };
   };
 
