@@ -173,4 +173,17 @@ test.describe('copying out what was pasted', () => {
     expect(html).toContain('line-height:2');
     expect(html).toContain('<sup>');
   });
+
+  test('pasting the copied text back in gives the same paragraphs', async ({ page }) => {
+    await page.goto(HARNESS);
+    await page.waitForFunction(() => window.harnessReady === true);
+    const blocks = ['One paragraph, no indent.<br>', '', 'Second paragraph with <i>italics</i>.', '', '', 'Third.']
+      .map((t) => `<p style="margin:0">${t || '<br>'}</p>`)
+      .join('');
+    const first = (await page.evaluate((h) => window.runImport(h, ''), blocks)) as Manuscript;
+    const copied = await page.evaluate((h) => window.runCopyHtml(h, ''), blocks);
+    const second = (await page.evaluate((h) => window.runImport(h, ''), copied)) as Manuscript;
+    expect(second.paragraphs.map(text)).toEqual(first.paragraphs.map(text));
+    expect(first.paragraphs.map(text)).toEqual(['One paragraph, no indent.', '', 'Second paragraph with italics.', '', '', 'Third.']);
+  });
 });

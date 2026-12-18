@@ -60,8 +60,9 @@ export function paragraphHtml(p: Paragraph, includeSize: boolean): string {
  */
 export function toHtml(manuscript: Manuscript): string {
   const includeSize = manuscript.reliable.fontSize;
-  const body = manuscript.paragraphs.map((p) => paragraphHtml(p, includeSize)).join('');
-  return `<meta charset="utf-8"><div>${body}</div>`;
+  // Bare paragraphs, with no wrapper: the same shape as the Stage 0 copy test,
+  // which kept every paragraph when pasted into the Google Docs app.
+  return manuscript.paragraphs.map((p) => paragraphHtml(p, includeSize)).join('');
 }
 
 export function toPlainText(manuscript: Manuscript): string {
@@ -72,6 +73,6 @@ export function toPlainText(manuscript: Manuscript): string {
 export function toWebPage(manuscript: Manuscript, title: string): string {
   return (
     '<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8">' +
-    `<title>${escapeHtml(title)}</title></head><body>${toHtml(manuscript).replace('<meta charset="utf-8">', '')}</body></html>`
+    `<title>${escapeHtml(title)}</title></head><body>${toHtml(manuscript)}</body></html>`
   );
 }

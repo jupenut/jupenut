@@ -38,7 +38,7 @@ function copyBySelection(prepared: PreparedCopy): boolean {
   holder.className = 'copy-holder';
   holder.setAttribute('aria-hidden', 'true');
   holder.contentEditable = 'true';
-  holder.innerHTML = prepared.html.replace('<meta charset="utf-8">', '');
+  holder.innerHTML = prepared.html;
   document.body.append(holder);
   const selection = window.getSelection();
   let copied = false;

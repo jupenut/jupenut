@@ -56,6 +56,11 @@ describe('copying out', () => {
     expect(html).toContain('<hr>');
   });
 
+  it('writes bare paragraphs with no wrapper around them', () => {
+    const html = toHtml(manuscript([{ ...base, runs: [plainRun('A')] }, { ...base, runs: [plainRun('B')] }]));
+    expect(html).toMatch(/^<p style="[^"]*">A<\/p><p style="[^"]*">B<\/p>$/);
+  });
+
   it('writes plain text one paragraph per line', () => {
     expect(toPlainText(manuscript([{ ...base, runs: [plainRun('A')] }, { ...base, runs: [] }, { ...base, runs: [plainRun('B')] }]))).toBe('A\n\nB');
   });
