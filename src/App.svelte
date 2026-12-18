@@ -83,7 +83,7 @@
 <PreviewBanner />
 <header class="top">
   <div class="inner">
-    <a class="brand" href="#check">Manuscript tool</a>
+    <a class="brand" href="#check">Curly Quotes</a>
     <nav aria-label="Main">
       {#each tabs as tab (tab.id)}
         <a href={`#${tab.id}`} aria-current={screen === tab.id ? 'page' : undefined}>{tab.label}</a>

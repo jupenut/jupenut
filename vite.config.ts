@@ -26,8 +26,8 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ['apple-touch-icon.png', 'apple-touch-icon-precomposed.png', 'icons/favicon.png'],
       manifest: {
-        name: 'Manuscript tool',
-        short_name: 'Manuscript',
+        name: 'Curly Quotes – manuscript formatting checker',
+        short_name: 'Curly Quotes',
         description: 'Find and fix formatting problems in a manuscript, privately on your own device.',
         lang: 'en-GB',
         id: './',

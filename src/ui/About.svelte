@@ -5,7 +5,7 @@
 </script>
 
 <h1>About</h1>
-<p class="lead">A free tool for authors. It finds the small formatting problems that slip into a manuscript, such as straight quotes, stray spaces, uneven indents and inconsistent chapter headings, and fixes them without disturbing anything else.</p>
+<p class="lead">Curly Quotes is a free tool for authors. It finds the small formatting problems that slip into a manuscript, such as straight quotes, stray spaces, uneven indents and inconsistent chapter headings, and fixes them without disturbing anything else.</p>
 
 <BackupWarning size="full" />
 
