@@ -38,6 +38,8 @@ function copyBySelection(prepared: PreparedCopy): boolean {
   holder.className = 'copy-holder';
   holder.setAttribute('aria-hidden', 'true');
   holder.contentEditable = 'true';
+  holder.style.color = '#000000';
+  holder.style.background = '#ffffff';
   holder.innerHTML = prepared.html;
   document.body.append(holder);
   const selection = window.getSelection();

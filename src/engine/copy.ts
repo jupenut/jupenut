@@ -21,6 +21,8 @@ function paragraphStyle(p: Paragraph): string {
     `margin-right:0pt`,
     `text-indent:${pt(p.indentFirstPt)}`,
     `text-align:${p.align}`,
+    // Without this, a phone in dark mode can copy the text as white.
+    'color:#000000',
   ];
   if (p.lineSpacing) parts.push(`line-height:${p.lineSpacing}`);
   return parts.join(';');

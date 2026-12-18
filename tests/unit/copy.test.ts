@@ -23,7 +23,7 @@ describe('copying out', () => {
 
   it('writes paragraph formatting as inline styles', () => {
     const html = paragraphHtml(p, true);
-    expect(html).toMatch(/^<p style="margin-top:0pt;margin-bottom:12pt;margin-left:0pt;margin-right:0pt;text-indent:36pt;text-align:left;line-height:2">/);
+    expect(html).toMatch(/^<p style="margin-top:0pt;margin-bottom:12pt;margin-left:0pt;margin-right:0pt;text-indent:36pt;text-align:left;color:#000000;line-height:2">/);
   });
 
   it('escapes text and link addresses', () => {

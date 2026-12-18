@@ -239,6 +239,8 @@ export function* readRendered(doc: Document, styleOf: StyleOf): Generator<ReadPr
     if (isHidden(el)) continue;
     const tag = el.tagName;
     if (tag === 'BR') {
+      // Safari adds this marker at the end of a copied selection. It isn't a blank line.
+      if (el.classList.contains('Apple-interchange-newline')) continue;
       const block = blockOf(el.parentElement ?? body);
       if (isLeafBlock(block)) {
         addPiece(block, { text: '\n', format: formatOf(el.parentElement ?? body), collapsible: false, isBreak: true });
