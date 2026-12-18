@@ -344,3 +344,35 @@ $('copyOut').addEventListener('click', async () => {
   if (copyBySelection()) setStatus('copyStatus', 'Copied using the older method. Now paste it into another app.', 'good');
   else setStatus('copyStatus', 'This browser blocked copying with formatting.', 'bad');
 });
+
+// ---------- Blank line test ----------
+// Four ways of writing an empty paragraph, to find which ones the Google Docs
+// app keeps when pasting. 1 is what the app copies today.
+
+const BLANK_STYLE = "margin:0;color:#000000;font-family:Georgia,serif;font-size:12pt";
+const blankLine = {
+  1: `<p style="${BLANK_STYLE}"><br></p>`,
+  2: `<p style="${BLANK_STYLE}">&nbsp;</p>`,
+  3: `<p style="${BLANK_STYLE};min-height:13.8px"><span style="font-family:Georgia"></span><br></p>`,
+  4: `<div style="${BLANK_STYLE}"><br></div>`,
+};
+const paragraph = (n, text) => (n === 4 ? `<div style="${BLANK_STYLE}">${text}</div>` : `<p style="${BLANK_STYLE}">${text}</p>`);
+
+for (const button of document.querySelectorAll('[data-blank]')) {
+  button.addEventListener('click', async () => {
+    const n = Number(button.dataset.blank);
+    const html = [paragraph(n, `Test ${n}: first paragraph.`), blankLine[n], paragraph(n, 'Second paragraph.'), blankLine[n], paragraph(n, 'Third paragraph.')].join('');
+    const text = `Test ${n}: first paragraph.\n\nSecond paragraph.\n\nThird paragraph.`;
+    try {
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          'text/html': new Blob([html], { type: 'text/html' }),
+          'text/plain': new Blob([text], { type: 'text/plain' }),
+        }),
+      ]);
+      setStatus('blankStatus', `Copied test ${n}. Paste it into Google Docs.`, 'good');
+    } catch {
+      setStatus('blankStatus', 'This browser blocked copying with formatting.', 'bad');
+    }
+  });
+}
