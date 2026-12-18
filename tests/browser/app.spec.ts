@@ -144,7 +144,7 @@ test.describe('settings', () => {
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export preferences' }).click();
     const download = await downloadPromise;
-    expect(download.suggestedFilename()).toMatch(/^Manuscript tool preferences \d{4}-\d{2}-\d{2}\.json$/);
+    expect(download.suggestedFilename()).toMatch(/^Manuscript-tool-preferences-\d{4}-\d{2}-\d{2}\.json$/);
     const exported = readFileSync(await download.path(), 'utf8');
     expect(JSON.parse(exported).preferences.ellipsisStyle).toBe('spaced');
 

@@ -203,5 +203,5 @@ export function importPreferences(fileText: string, language = 'en-GB'): Validat
 }
 
 export function preferencesFileName(now = new Date()): string {
-  return `Manuscript tool preferences ${now.toISOString().slice(0, 10)}.json`;
+  return `Manuscript-tool-preferences-${now.toISOString().slice(0, 10)}.json`;
 }
