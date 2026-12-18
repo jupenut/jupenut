@@ -159,6 +159,7 @@ function summaryRows(s) {
 function summaryText(sample) {
   const lines = [
     `Clipboard probe: ${sample.app}`,
+    `How it was pasted: ${sample.method}`,
     `Device: ${sample.device}`,
     `Formats received: ${sample.types.map((t) => `${t} (${(sample.data[t] || '').length} characters)`).join(', ')}`,
   ];
@@ -197,6 +198,26 @@ function showSample(sample) {
   frame.srcdoc = cleanHtml(html);
 }
 
+// Records one paste, whichever way it arrived. `method` notes the route,
+// because browsers can clean the HTML differently for each one.
+function recordSample(method, types, data, files = []) {
+  lastSample = {
+    app: $('source').value,
+    method,
+    device: navigator.userAgent,
+    capturedAt: new Date().toISOString(),
+    types,
+    files,
+    data,
+    summary: null,
+  };
+  $('paste').textContent = `Pasted from ${lastSample.app}. Paste again to replace it.`;
+  const rich = Boolean(data['text/html']);
+  setStatus('pasteStatus', rich ? 'Rich text (HTML) received.' : 'Only plain text received: no formatting came through.', rich ? 'good' : 'bad');
+  showSample(lastSample);
+}
+
+// Route 1: the system Paste command, inside the box.
 $('paste').addEventListener('paste', (event) => {
   event.preventDefault();
   const clipboard = event.clipboardData;
@@ -214,18 +235,40 @@ $('paste').addEventListener('paste', (event) => {
       data[type] = '';
     }
   }
-  lastSample = {
-    app: $('source').value,
-    device: navigator.userAgent,
-    capturedAt: new Date().toISOString(),
-    types,
-    files: [...(clipboard.files || [])].map((f) => ({ name: f.name, type: f.type, size: f.size })),
-    data,
-    summary: null,
-  };
-  $('paste').textContent = `Pasted from ${lastSample.app}. Paste again to replace it.`;
-  setStatus('pasteStatus', data['text/html'] ? 'Rich text (HTML) received.' : 'Only plain text received: no formatting came through.', data['text/html'] ? 'good' : 'bad');
-  showSample(lastSample);
+  const files = [...(clipboard.files || [])].map((f) => ({ name: f.name, type: f.type, size: f.size }));
+  recordSample('paste into the box', types, data, files);
+});
+
+// Route 2: the Paste button. On iPhone, Safari shows a small Paste bubble to confirm.
+$('pasteButton').addEventListener('click', async () => {
+  if (!navigator.clipboard || !navigator.clipboard.read) {
+    setStatus('pasteStatus', "This browser can't paste from a button. Use the box below instead.", 'bad');
+    return;
+  }
+  try {
+    const items = await navigator.clipboard.read();
+    const types = [];
+    const data = {};
+    for (const item of items) {
+      for (const type of item.types) {
+        if (types.includes(type)) continue;
+        types.push(type);
+        if (type.startsWith('text/')) data[type] = await (await item.getType(type)).text();
+      }
+    }
+    if (!types.length) {
+      setStatus('pasteStatus', 'The clipboard is empty. Copy something in another app first.', 'bad');
+      return;
+    }
+    recordSample('Paste button', types, data);
+  } catch (error) {
+    const refused = error && error.name === 'NotAllowedError';
+    setStatus(
+      'pasteStatus',
+      refused ? 'Pasting was not allowed. Tap the button again, then tap Paste in the bubble that appears.' : `Couldn't read the clipboard: ${error && error.message ? error.message : error}`,
+      'bad',
+    );
+  }
 });
 
 // Stop typing in the box from adding stray text; it only exists to receive pastes.
