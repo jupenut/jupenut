@@ -6,16 +6,15 @@ Everything runs on the author's own device. Manuscripts are never uploaded anywh
 
 The app is published at <https://jupenut.github.io/jupenut/>.
 
-## Status: Stage 3, Word files
+## Status: Stage 4, review and history
 
-- **Paste with formatting**, light edits, **copy out**, **settings** with export and import, and **offline install** (Stage 1).
-- **All 22 checks** with confidence levels, paragraph labelling and the manuscript's own patterns, run in a background worker (Stage 2).
-- **Word files** (Stage 3): a .docx is opened in the background worker into the same model as pasted text, including footnotes and endnotes, with real formatting worked out from Word's defaults, styles (including bold and italic toggling), theme fonts and direct formatting. Saving writes only the corrected characters into a copy (`Name_Corrected.docx`); every other byte of every other part stays the same.
-- **Integrity checks before saving**: the changed XML is well formed, every paragraph equals the original plus its logged corrections, the file with all text blanked out is unchanged apart from logged paragraph formatting, paragraph formatting resolves exactly as intended, and the new ZIP reopens with every checksum passing. Any failure blocks the download.
-- **Never touched**: tracked changes, fields such as page numbers, text boxes, headers and footers, and section breaks. Corrections that can't be made safely are held back and listed.
-- **Clear messages** for .doc, .pages, .odt and password-protected files.
-
-Reviewing findings one by one and undo arrive in Stage 4.
+- **Paste or open a Word file**, light edits, all 22 checks with automatic corrections only when certain, and saving a corrected Word file or copying the text out (Stages 1 to 3).
+- **Review queue**: one finding at a time with Previous and Next. Accept, Ignore, Ignore all like this (same check, same text, this manuscript) or Always ignore (a permanent exception saved with the preferences).
+- **History**: every correction, automatic or accepted, listed with Undo and Redo, plus Undo all. Undo is switching a correction off: the corrected version is always the original plus the active corrections, so any one can be undone in any order. Covered findings come back for review when the correction covering them is undone.
+- **Before and after**: changed paragraphs side by side on larger screens, stacked on a phone, with changes marked.
+- **Reports**: a CSV (opens in Excel, Numbers and Google Sheets) and a readable web page, with short excerpts for context.
+- **Finish** clears the text and its history from the screen. (Saving progress across app restarts arrives in Stage 5.)
+- Word files are saved with exactly the corrections that are switched on.
 
 The Stage 0 experiments are still available at `/lab/` for capturing new clipboard samples and timing Word files.
 

@@ -12,7 +12,9 @@
   import type { ScanResult } from '../engine/scan';
   import type { Preferences } from '../engine/prefs';
   import ParagraphView from './ParagraphView.svelte';
-  import Results from './Results.svelte';
+  import Review from './Review.svelte';
+  import { activeCorrections, corrected, createSession, type Session } from '../engine/session';
+  import { reportCsv, reportName, reportPage } from '../engine/report';
 
   let { manuscript = $bindable(), wordFile = null, onclear }: { manuscript: Manuscript; wordFile?: WordFile | null; onclear: () => void } = $props();
 
@@ -34,7 +36,10 @@
   let controller: AbortController | null = null;
 
   /** What's shown and copied: the corrected text once checked, otherwise the original. */
-  const shown = $derived(scan ? scan.corrected : manuscript);
+  // The review session: what happened to each finding. The corrected text is
+  // always the original plus the active corrections.
+  let session = $state.raw<Session | null>(null);
+  const shown = $derived(session ? corrected(manuscript, session) : manuscript);
   const total = $derived(manuscript.paragraphs.length);
   const pages = $derived(Math.max(1, Math.ceil(shown.paragraphs.length / PAGE_SIZE)));
   const visible = $derived(shown.paragraphs.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE));
@@ -48,7 +53,9 @@
     controller = new AbortController();
     try {
       const prefs = $state.snapshot(prefsState.prefs) as Preferences;
-      scan = await runScan($state.snapshot(manuscript) as Manuscript, prefs, (f) => (checkProgress = f), controller.signal);
+      const result = await runScan($state.snapshot(manuscript) as Manuscript, prefs, (f) => (checkProgress = f), controller.signal);
+      session = createSession(manuscript, result);
+      scan = result;
       page = 0;
       copyMessage = '';
     } catch (error) {
@@ -64,21 +71,41 @@
   let saved = $state.raw<SavedWordFile | null>(null);
   let preparing = $state(false);
   let saveError = $state('');
+  // Re-prepared after each review decision, a moment after the last one.
   $effect(() => {
-    const result = scan;
+    const current_session = session;
     const file = wordFile;
     saved = null;
     saveError = '';
-    if (!result || !file) return;
+    if (!current_session || !file) return;
     let current = true;
     preparing = true;
-    const corrections = $state.snapshot(result.decisions.filter((d) => d.outcome === 'corrected').map((d) => d.finding)) as typeof result.decisions[number]['finding'][];
-    saveCorrectedWordFile(file.bytes, file.name, corrections)
-      .then((out) => { if (current) saved = out; })
-      .catch((error) => { if (current) saveError = error instanceof Error ? error.message : String(error); })
-      .finally(() => { if (current) preparing = false; });
-    return () => { current = false; };
+    const corrections = activeCorrections(current_session);
+    const timer = setTimeout(() => {
+      saveCorrectedWordFile(file.bytes, file.name, corrections)
+        .then((out) => { if (current) saved = out; })
+        .catch((error) => { if (current) saveError = error instanceof Error ? error.message : String(error); })
+        .finally(() => { if (current) preparing = false; });
+    }, 400);
+    return () => { current = false; clearTimeout(timer); };
   });
+
+  const reportBase = $derived(manuscript.fileName ?? 'Pasted text');
+  async function saveReport(kind: 'csv' | 'html'): Promise<void> {
+    if (!session || !scan) return;
+    const outcome = kind === 'csv'
+      ? await saveFile(reportCsv(manuscript, scan.labels, session), reportName(reportBase, 'csv'), 'text/csv')
+      : await saveFile(reportPage(manuscript, scan.labels, session, `Report: ${reportBase}`), reportName(reportBase, 'html'), 'text/html');
+    if (outcome !== 'cancelled') {
+      copyMessage = 'Report saved.';
+      copyKind = 'good';
+    }
+  }
+
+  function finish(): void {
+    const kept = wordFile ? 'Save the corrected Word file first if you haven’t.' : 'Copy the text first if you haven’t.';
+    if (confirm(`Finish with this text? ${kept} The text and its history are cleared from this device.`)) onclear();
+  }
 
   async function saveWord(): Promise<void> {
     if (!saved?.bytes) return;
@@ -90,8 +117,9 @@
   }
 
   function backToEditing(): void {
-    if (!confirm(wordFile ? 'Set all the corrections aside? Checking again redoes them.' : 'Go back to editing? The automatic corrections are set aside; checking again redoes them.')) return;
+    if (!confirm(wordFile ? 'Start the review again? Your decisions are cleared; checking again redoes the automatic corrections.' : 'Go back to editing? Your decisions and the corrections are cleared; checking again redoes the automatic ones.')) return;
     scan = null;
+    session = null;
     page = 0;
     copyMessage = '';
   }
@@ -199,9 +227,13 @@
       <button type="button" class={scan && !wordFile ? '' : 'secondary'} onclick={copy} disabled={checking}>Copy with formatting</button>
       <button type="button" class="secondary" onclick={saveWebPage} disabled={checking}>Save as a web page</button>
       {#if scan}
-        <button type="button" class="secondary" onclick={backToEditing}>{wordFile ? 'Set corrections aside' : 'Back to editing'}</button>
+        <button type="button" class="secondary" onclick={() => saveReport('csv')}>Report (spreadsheet)</button>
+        <button type="button" class="secondary" onclick={() => saveReport('html')}>Report (web page)</button>
+        <button type="button" class="secondary" onclick={backToEditing}>{wordFile ? 'Start the review again' : 'Back to editing'}</button>
+        <button type="button" class="secondary" onclick={finish}>Finish</button>
+      {:else}
+        <button type="button" class="secondary" onclick={clear} disabled={checking}>Start again</button>
       {/if}
-      <button type="button" class="secondary" onclick={clear} disabled={checking}>Start again</button>
     </div>
     {#if checking}
       <div class="progress" role="progressbar" aria-label="Checking" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(checkProgress * 100)}>
@@ -234,12 +266,12 @@
     {:else if !copyFailed && !scan}
       <p class="note">Before checking you can make light edits: tap a paragraph to change its words. Formatting on the words you don’t change stays exactly as it was.</p>
     {:else if scan}
-      <p class="note">The text below and anything you copy include the automatic corrections. Going through the suggestions one by one, and undoing corrections, arrive in the next update.</p>
+      <p class="note">The text below, and anything you copy or save, includes every correction that’s switched on. Undo any of them under Corrections.</p>
     {/if}
   </div>
 
-  {#if scan}
-    <Results result={scan} original={manuscript} />
+  {#if scan && session}
+    <Review original={manuscript} result={scan} {session} onchange={(s) => (session = s)} />
   {/if}
 
   <div id="manuscript-top"></div>
