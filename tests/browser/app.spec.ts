@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { settingsSaved } from './saved';
 import { expect, test, type Page } from '@playwright/test';
 
 const APP = 'http://localhost:4173/';
@@ -116,7 +117,7 @@ test.describe('settings', () => {
     await page.goto(`${APP}#settings`);
     await page.getByLabel('En dash with spaces').check();
     await page.getByRole('combobox', { name: 'Fonts' }).selectOption('ignore');
-    await page.waitForTimeout(300);
+    await settingsSaved(page, (p) => p.dashStyle === 'en-spaced' && (p.checks as Record<string, string>).fonts === 'ignore');
     await page.reload();
     await expect(page.getByLabel('En dash with spaces')).toBeChecked();
     await expect(page.getByRole('combobox', { name: 'Fonts' })).toHaveValue('ignore');

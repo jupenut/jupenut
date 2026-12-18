@@ -1,6 +1,7 @@
 // British and American spelling, end to end: choose it in Settings, check
 // some text, then accept one flag and ignore the deliberate one.
 
+import { settingsSaved } from './saved';
 import { expect, test, type Page } from '@playwright/test';
 
 const APP = 'http://localhost:4173/';
@@ -32,7 +33,7 @@ test('spelling is off until chosen', async ({ page }) => {
 test('British English flags American spellings, and each can be accepted or ignored', async ({ page }) => {
   await page.goto(`${APP}#settings`);
   await page.getByRole('radio', { name: /^British English colour, realise/ }).check();
-  await page.waitForTimeout(300);
+  await settingsSaved(page, (p) => p.spelling === 'british');
   await pasteAndCheck(page, TEXT);
   await expect(card(page)).toContainText('1 of 2');
   await expect(card(page)).toContainText('British and American spelling');
@@ -49,7 +50,7 @@ test('British English flags American spellings, and each can be accepted or igno
 test('American English flags British spellings', async ({ page }) => {
   await page.goto(`${APP}#settings`);
   await page.getByRole('radio', { name: /^American English/ }).check();
-  await page.waitForTimeout(300);
+  await settingsSaved(page, (p) => p.spelling === 'american');
   await pasteAndCheck(page, ['The colour of the doughnut was grey.']);
   await expect(card(page)).toContainText('1 of 1');
   await expect(card(page)).toContainText('“colour” is a British spelling. American English uses “color”.');
