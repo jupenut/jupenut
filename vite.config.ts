@@ -8,6 +8,8 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 // Shown on the About screen, so a preview link can be matched to its change.
 const commit = (process.env.GITHUB_SHA ?? '').slice(0, 7);
 const appVersion = commit ? `${pkg.version} (${commit})` : pkg.version;
+// The day this copy was built, such as "18 December 2026", so the About screen shows when it was last updated.
+const buildDate = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' });
 
 // Relative paths ('./') let the same build work at the live address
 // (/jupenut/) and at every preview address (/jupenut/pr-preview/pr-N/).
@@ -15,6 +17,7 @@ export default defineConfig({
   base: './',
   define: {
     __APP_VERSION__: JSON.stringify(appVersion),
+    __BUILD_DATE__: JSON.stringify(buildDate),
   },
   plugins: [
     svelte(),

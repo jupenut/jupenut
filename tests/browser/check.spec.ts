@@ -2,6 +2,7 @@
 
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { settingsSaved } from './saved';
 import { expect, test, type Page } from '@playwright/test';
 
 const APP = 'http://localhost:4173/';
@@ -50,7 +51,7 @@ test('checking corrects what’s certain and lists the rest for review', async (
 test('checking follows the settings', async ({ page }) => {
   await page.goto(`${APP}#settings`);
   await page.getByRole('combobox', { name: 'Straight quotes' }).selectOption('ignore');
-  await page.waitForTimeout(300);
+  await settingsSaved(page, (p) => (p.checks as Record<string, string>)['straight-quotes'] === 'ignore');
   await page.goto(APP);
   await paste(page, '<p>"Hi," she said.</p>', 'plain');
   await page.getByRole('button', { name: 'Check this text' }).click();

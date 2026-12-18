@@ -2,6 +2,7 @@
 
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { settingsSaved } from './saved';
 import { expect, test, type Page } from '@playwright/test';
 import { openDocx } from '../../src/engine/docx/read';
 import { paragraphText } from '../../src/engine/model';
@@ -55,7 +56,7 @@ test('ignore all like this, and always ignore saved to settings', async ({ page 
   page.once('dialog', (d) => d.accept());
   await card(page).getByRole('button', { name: 'Always ignore this' }).click();
   await expect(page.getByText('Nothing left to review.')).toBeVisible();
-  await page.waitForTimeout(300);
+  await settingsSaved(page, (p) => (p.exceptions as unknown[]).length > 0);
   await page.goto(`${APP}#settings`);
   await expect(page.locator('.exceptions')).toContainText('!!');
   await expect(page.locator('.exceptions')).toContainText('Repeated punctuation');

@@ -36,12 +36,14 @@ export const CHECKS: readonly CheckInfo[] = [
   { id: 'chapter-headings', name: 'Chapter headings', defaultMode: 'review', allowAuto: true, safeguard: 'Learns your manuscript’s own heading pattern.' },
   { id: 'scene-breaks', name: 'Scene breaks', defaultMode: 'review', allowAuto: true, safeguard: 'Changed to your marker only when you switch that on under House style.' },
   { id: 'chapter-numbering', name: 'Chapter numbering', defaultMode: 'review', allowAuto: true, safeguard: 'Reads 12, Twelve and XII.' },
+  { id: 'spelling', name: 'British and American spelling', defaultMode: 'review', allowAuto: false, safeguard: 'Off until you choose a spelling under House style. Only flags words the other variety spells differently for every meaning, so tire, check and program aren’t flagged. Names are skipped.' },
   { id: 'page-breaks', name: 'Page breaks', defaultMode: 'review', allowAuto: false, safeguard: 'Section breaks are never removed.' },
 ];
 
 export type DialogueStyle = 'double' | 'single';
 export type DashStyle = 'em-closed' | 'em-spaced' | 'en-spaced';
 export type EllipsisStyle = 'character' | 'spaced';
+export type SpellingStyle = 'off' | 'british' | 'oxford' | 'american';
 
 export interface PermanentException {
   /** A check id, or 'any' for every check. */
@@ -57,6 +59,7 @@ export interface Preferences {
   ellipsisStyle: EllipsisStyle;
   sceneBreakMarker: string;
   standardiseSceneBreaks: boolean;
+  spelling: SpellingStyle;
   checks: Record<string, CheckMode>;
   exceptions: PermanentException[];
   ui: {
@@ -80,6 +83,13 @@ export const ELLIPSIS_OPTIONS: ReadonlyArray<{ value: EllipsisStyle; label: stri
   { value: 'spaced', label: 'Spaced full stops', example: 'and then . . .' },
 ];
 
+export const SPELLING_OPTIONS: ReadonlyArray<{ value: SpellingStyle; label: string; example: string }> = [
+  { value: 'off', label: 'Don’t check', example: 'Mixed spellings are left alone' },
+  { value: 'british', label: 'British English', example: 'colour, realise, travelled' },
+  { value: 'oxford', label: 'British English, Oxford spelling', example: 'colour, realize, travelled' },
+  { value: 'american', label: 'American English', example: 'color, realize, traveled' },
+];
+
 export const SCENE_BREAK_MARKERS = ['* * *', '***', '#', '⁂', '~'] as const;
 
 export function defaultPreferences(_language = 'en-GB'): Preferences {
@@ -92,6 +102,7 @@ export function defaultPreferences(_language = 'en-GB'): Preferences {
     ellipsisStyle: 'character',
     sceneBreakMarker: '* * *',
     standardiseSceneBreaks: false,
+    spelling: 'off',
     checks,
     exceptions: [],
     ui: { installGuideDismissed: false },
@@ -170,6 +181,7 @@ export function validatePreferences(input: unknown, language = 'en-GB'): Validat
       ellipsisStyle: pick('ellipsisStyle', ['character', 'spaced'] as const, defaults.ellipsisStyle, 'The ellipsis style'),
       sceneBreakMarker: marker,
       standardiseSceneBreaks: raw.standardiseSceneBreaks === true,
+      spelling: pick('spelling', ['off', 'british', 'oxford', 'american'] as const, defaults.spelling, 'The spelling choice'),
       checks,
       exceptions,
       ui: { installGuideDismissed: ui.installGuideDismissed === true },
