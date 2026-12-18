@@ -177,7 +177,7 @@ export function usesBlankLineSeparation(labels: Label[]): boolean {
     last = label;
     blanks = 0;
   }
-  return gaps >= 3 && blankGaps / gaps >= 0.5;
+  return gaps >= 2 && blankGaps / gaps >= 0.5;
 }
 
 // ---------- Chapter numbers ----------

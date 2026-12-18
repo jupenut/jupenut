@@ -6,7 +6,12 @@
   import { sourceName } from '../engine/paste/detect';
   import { copyFormatted, type PreparedCopy } from '../lib/copy-out';
   import { saveFile } from '../lib/save-file';
+  import { runScan, ScanCancelled } from '../lib/scan-runner';
+  import { prefsState } from '../lib/prefs-state.svelte';
+  import type { ScanResult } from '../engine/scan';
+  import type { Preferences } from '../engine/prefs';
   import ParagraphView from './ParagraphView.svelte';
+  import Results from './Results.svelte';
 
   let { manuscript = $bindable(), onclear }: { manuscript: Manuscript; onclear: () => void } = $props();
 
@@ -18,16 +23,51 @@
   let copyKind: '' | 'good' | 'bad' = $state('');
   let copyFailed = $state(false);
 
+  // Checking. The original is never changed: the results hold a corrected copy.
+  let scan = $state<ScanResult | null>(null);
+  let checking = $state(false);
+  let checkProgress = $state(0);
+  let checkMessage = $state('');
+  let controller: AbortController | null = null;
+
+  /** What's shown and copied: the corrected text once checked, otherwise the original. */
+  const shown = $derived(scan ? scan.corrected : manuscript);
   const total = $derived(manuscript.paragraphs.length);
-  const pages = $derived(Math.max(1, Math.ceil(total / PAGE_SIZE)));
-  const visible = $derived(manuscript.paragraphs.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE));
+  const pages = $derived(Math.max(1, Math.ceil(shown.paragraphs.length / PAGE_SIZE)));
+  const visible = $derived(shown.paragraphs.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE));
   const words = $derived(wordCount(manuscript));
+
+  async function check(): Promise<void> {
+    editing = null;
+    checking = true;
+    checkProgress = 0;
+    checkMessage = '';
+    controller = new AbortController();
+    try {
+      const prefs = $state.snapshot(prefsState.prefs) as Preferences;
+      scan = await runScan($state.snapshot(manuscript) as Manuscript, prefs, (f) => (checkProgress = f), controller.signal);
+      page = 0;
+      copyMessage = '';
+    } catch (error) {
+      checkMessage = error instanceof ScanCancelled ? 'Checking stopped. Nothing was changed.' : `The check couldn’t finish: ${error instanceof Error ? error.message : String(error)}`;
+    } finally {
+      checking = false;
+      controller = null;
+    }
+  }
+
+  function backToEditing(): void {
+    if (!confirm('Go back to editing? The automatic corrections are set aside; checking again redoes them.')) return;
+    scan = null;
+    page = 0;
+    copyMessage = '';
+  }
 
   // Safari only allows copying during the tap itself, so the clipboard
   // contents are prepared ahead, whenever the text changes.
   let prepared: PreparedCopy | null = $state(null);
   $effect(() => {
-    const current = manuscript;
+    const current = shown;
     prepared = null;
     const timer = setTimeout(() => {
       prepared = { html: toHtml(current), text: toPlainText(current) };
@@ -53,7 +93,7 @@
   }
 
   async function saveWebPage(): Promise<void> {
-    const outcome = await saveFile(toWebPage(manuscript, 'Checked text'), 'Checked text.html', 'text/html');
+    const outcome = await saveFile(toWebPage(shown, 'Checked text'), 'Checked text.html', 'text/html');
     if (outcome !== 'cancelled') {
       copyMessage = 'Saved. Google Docs and Word can both open it with the formatting.';
       copyKind = 'good';
@@ -117,21 +157,40 @@
 
   <div class="card actions">
     <div class="row">
-      <button type="button" onclick={copy}>Copy with formatting</button>
-      <button type="button" class="secondary" onclick={saveWebPage}>Save as a web page</button>
-      <button type="button" class="secondary" onclick={clear}>Start again</button>
+      {#if !scan}
+        <button type="button" onclick={check} disabled={checking}>Check this text</button>
+      {/if}
+      <button type="button" class={scan ? '' : 'secondary'} onclick={copy} disabled={checking}>Copy with formatting</button>
+      <button type="button" class="secondary" onclick={saveWebPage} disabled={checking}>Save as a web page</button>
+      {#if scan}
+        <button type="button" class="secondary" onclick={backToEditing}>Back to editing</button>
+      {/if}
+      <button type="button" class="secondary" onclick={clear} disabled={checking}>Start again</button>
     </div>
+    {#if checking}
+      <div class="progress" role="progressbar" aria-label="Checking" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(checkProgress * 100)}>
+        <i style={`width:${Math.round(checkProgress * 100)}%`}></i>
+      </div>
+      <div class="row"><button type="button" class="secondary" onclick={() => controller?.abort()}>Stop</button></div>
+    {/if}
+    <p class="status" aria-live="polite">{checkMessage}</p>
     <p class={`status ${copyKind}`} aria-live="polite">{copyMessage}</p>
-    {#if !copyFailed}
-      <p class="note">Checking arrives in the next update. For now you can make light edits: tap a paragraph to change its words. Formatting on the words you don’t change stays exactly as it was.</p>
+    {#if !copyFailed && !scan}
+      <p class="note">Before checking you can make light edits: tap a paragraph to change its words. Formatting on the words you don’t change stays exactly as it was.</p>
+    {:else if scan}
+      <p class="note">The text below and anything you copy include the automatic corrections. Going through the suggestions one by one, and undoing corrections, arrive in the next update.</p>
     {/if}
   </div>
+
+  {#if scan}
+    <Results result={scan} original={manuscript} />
+  {/if}
 
   <div id="manuscript-top"></div>
   {#if pages > 1}
     <nav class="pager" aria-label="Pages of paragraphs">
       <button type="button" class="secondary" onclick={() => goTo(page - 1)} disabled={page === 0}>Previous</button>
-      <span>Paragraphs {fmt(page * PAGE_SIZE + 1)}–{fmt(Math.min(total, (page + 1) * PAGE_SIZE))} of {fmt(total)}</span>
+      <span>Paragraphs {fmt(page * PAGE_SIZE + 1)}–{fmt(Math.min(shown.paragraphs.length, (page + 1) * PAGE_SIZE))} of {fmt(shown.paragraphs.length)}</span>
       <button type="button" class="secondary" onclick={() => goTo(page + 1)} disabled={page >= pages - 1}>Next</button>
     </nav>
   {/if}
@@ -147,6 +206,8 @@
             <button type="button" class="secondary" onclick={() => (editing = null)}>Cancel</button>
           </div>
         </div>
+      {:else if scan}
+        <ParagraphView {paragraph} showSizes={shown.reliable.fontSize} />
       {:else}
         <div
           class="tap"
