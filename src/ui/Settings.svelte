@@ -5,6 +5,21 @@
   } from '../engine/prefs';
   import { prefsState, replacePreferences } from '../lib/prefs-state.svelte';
   import { saveFile } from '../lib/save-file';
+  import { clearRecovery, findRecovery, type RecoveryMeta } from '../lib/recovery';
+  import { onMount } from 'svelte';
+
+  let saved = $state.raw<RecoveryMeta | null>(null);
+  let tempMessage = $state('');
+  onMount(() => {
+    findRecovery().then((meta) => (saved = meta));
+  });
+
+  async function clearTemporary(): Promise<void> {
+    if (!confirm('Clear all temporary data? Any saved text, Word file and review progress are deleted from this device. Your settings stay as they are.')) return;
+    await clearRecovery();
+    saved = null;
+    tempMessage = 'Temporary data cleared. Your settings weren’t touched.';
+  }
 
   const prefs = $derived(prefsState.prefs);
 
@@ -201,6 +216,17 @@
     </label>
     <button type="submit" class="secondary" disabled={!newException.trim()}>Add</button>
   </form>
+</section>
+
+<section class="card" aria-labelledby="temp-heading">
+  <h2 id="temp-heading">Temporary data</h2>
+  <p class="note">
+    While you work, your text and review progress are saved on this device so you can carry on after closing the app.
+    They’re deleted when you tap Finish, or automatically 7 days after you last worked on them.
+  </p>
+  <p>{saved ? `Saved now: ${saved.title}, ${saved.words.toLocaleString('en-GB')} words.` : 'Nothing saved at the moment.'}</p>
+  <div class="row"><button type="button" class="secondary" onclick={clearTemporary}>Clear all temporary data</button></div>
+  <p class="status good" aria-live="polite">{tempMessage}</p>
 </section>
 
 <section class="card" aria-labelledby="backup-heading">

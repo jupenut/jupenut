@@ -89,11 +89,14 @@ export function paragraphText(paragraph: Paragraph): string {
   return text;
 }
 
+const WORD = /[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu;
+
 export function wordCount(manuscript: Manuscript): number {
   let count = 0;
   for (const paragraph of manuscript.paragraphs) {
-    const matches = paragraphText(paragraph).match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu);
-    if (matches) count += matches.length;
+    WORD.lastIndex = 0;
+    const text = paragraphText(paragraph);
+    while (WORD.exec(text)) count++;
   }
   return count;
 }

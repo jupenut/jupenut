@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { scanManuscript } from '../../src/engine/scan';
 import { paragraphText, plainRun } from '../../src/engine/model';
 import {
+  updateCorrected, seedCorrected, restoreSession, sessionStatuses,
   accept, activeCorrections, alike, cannotAccept, corrected, counts, createSession, ignore, ignoreAlike, queue, redo, replacementOf, undo, undoAll,
 } from '../../src/engine/session';
 import { reportCsv, reportName, reportPage } from '../../src/engine/report';
@@ -131,5 +132,40 @@ describe('reports', () => {
   it('names report files after the manuscript', () => {
     expect(reportName('Chapter 5.docx', 'csv', new Date('2026-12-18'))).toBe('Chapter-5-report-2026-12-18.csv');
     expect(reportName('', 'html', new Date('2026-12-18'))).toBe('Manuscript-report-2026-12-18.html');
+  });
+});
+
+describe('keeping the corrected version up to date cheaply', () => {
+  it('always matches a full rebuild, and reuses untouched paragraphs', () => {
+    const { original, result, session } = setup(['"One"  here.', 'What??', 'Why!!', '"Two" there.']);
+    let state = updateCorrected(original, session);
+    expect(text(state.manuscript)).toEqual(text(corrected(original, session)));
+    const [first] = queue(session);
+    const next = accept(session, original, first!.finding.id);
+    const updated = updateCorrected(original, next, state);
+    expect(text(updated.manuscript)).toEqual(text(corrected(original, next)));
+    expect(updated.paragraphs[0]).toBe(state.paragraphs[0]);
+    expect(updated.paragraphs[1]).not.toBe(state.paragraphs[1]);
+    state = updateCorrected(original, undoAll(next), updated);
+    expect(text(state.manuscript)).toEqual(text(original));
+    expect(seedCorrected(original, session, result.corrected)!.manuscript).toBe(result.corrected);
+  });
+
+  it('handles removed blank lines', () => {
+    const body = 'A paragraph of ordinary story text, long enough to count as body text for the checks.';
+    const { original, session } = setup(['', body, body, body]);
+    const blank = queue(session).find((e) => e.finding.check === 'blank-paragraphs')!;
+    const next = accept(session, original, blank.finding.id);
+    expect(updateCorrected(original, next).manuscript.paragraphs.map((p) => p.id)).toEqual([0, 1, 2]);
+  });
+
+  it('restores decisions after a restart', () => {
+    const { original, result, session } = setup(['What??', 'Why!!']);
+    const [first, second] = queue(session);
+    const decided = ignore(accept(session, original, first!.finding.id), second!.finding.id);
+    const saved = JSON.parse(JSON.stringify(sessionStatuses(decided)));
+    const restored = restoreSession(original, result, saved);
+    expect(counts(restored)).toEqual(counts(decided));
+    expect(text(corrected(original, restored))).toEqual(['What?', 'Why!!']);
   });
 });

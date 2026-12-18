@@ -7,6 +7,10 @@ import type { Manuscript } from './model';
 import type { Preferences } from './prefs';
 import type { Finding } from './checks/types';
 import { readWordFile, saveWordFile, DocxError } from './docx';
+import { toHtml, toPlainText } from './copy';
+import { createSession } from './session';
+import { wordCount } from './model';
+import { saveManuscript, saveScan } from '../lib/recovery';
 
 for (const name of ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'importScripts']) {
   try {
@@ -17,9 +21,10 @@ for (const name of ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'impo
 }
 
 export type WorkerRequest =
-  | { type: 'scan'; manuscript: Manuscript; prefs: Preferences }
-  | { type: 'open-docx'; bytes: ArrayBuffer; name: string }
+  | { type: 'scan'; manuscript: Manuscript; prefs: Preferences; save?: boolean }
+  | { type: 'open-docx'; bytes: ArrayBuffer; name: string; save?: boolean }
   | { type: 'save-docx'; bytes: ArrayBuffer; name: string; corrections: Finding[] }
+  | { type: 'copy'; manuscript: Manuscript }
   | { type: 'network-check' };
 
 export type ScanMessage =
@@ -27,6 +32,7 @@ export type ScanMessage =
   | { type: 'done'; result: ReturnType<typeof scanManuscript> }
   | { type: 'opened'; manuscript: Manuscript }
   | { type: 'saved'; result: Awaited<ReturnType<typeof saveWordFile>> }
+  | { type: 'copied'; html: string; text: string }
   | { type: 'error'; message: string }
   | { type: 'network-check'; blocked: boolean };
 
@@ -39,9 +45,16 @@ self.onmessage = async ({ data }: MessageEvent<WorkerRequest | { manuscript: Man
       case 'network-check':
         post({ type: 'network-check', blocked: typeof (self as { fetch?: unknown }).fetch !== 'function' });
         return;
-      case 'open-docx':
-        post({ type: 'opened', manuscript: await readWordFile(new Uint8Array(request.bytes), request.name) });
+      case 'copy':
+        post({ type: 'copied', html: toHtml(request.manuscript), text: toPlainText(request.manuscript) });
         return;
+      case 'open-docx': {
+        const manuscript = await readWordFile(new Uint8Array(request.bytes), request.name);
+        // Saved for picking up later from here, so the screen never pays for copying it.
+        if (request.save) await saveManuscript(manuscript, { bytes: request.bytes, name: request.name }, wordCount(manuscript)).catch(() => {});
+        post({ type: 'opened', manuscript });
+        return;
+      }
       case 'save-docx': {
         const result = await saveWordFile(new Uint8Array(request.bytes), request.name, request.corrections);
         post({ type: 'saved', result }, result.bytes ? [result.bytes.buffer] : []);
@@ -55,6 +68,7 @@ self.onmessage = async ({ data }: MessageEvent<WorkerRequest | { manuscript: Man
             post({ type: 'progress', fraction });
           }
         });
+        if (request.save) await saveScan(result, createSession(request.manuscript, result)).catch(() => {});
         post({ type: 'done', result });
         return;
       }
