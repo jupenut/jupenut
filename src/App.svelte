@@ -9,6 +9,7 @@
   import About from './ui/About.svelte';
   import InstallGuide from './ui/InstallGuide.svelte';
   import UpdatePrompt from './ui/UpdatePrompt.svelte';
+  import PreviewBanner from './ui/PreviewBanner.svelte';
 
   type Screen = 'check' | 'settings' | 'about';
   const screenFromHash = (): Screen => {
@@ -38,6 +39,7 @@
   ];
 </script>
 
+<PreviewBanner />
 <header class="top">
   <div class="inner">
     <a class="brand" href="#check">Manuscript tool</a>

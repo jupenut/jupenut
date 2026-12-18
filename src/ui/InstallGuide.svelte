@@ -9,7 +9,8 @@
     !standalone &&
       typeof navigator !== 'undefined' &&
       isAppleMobile(navigator.userAgent, navigator.maxTouchPoints || 0) &&
-      !prefsState.prefs.ui.installGuideDismissed,
+      !prefsState.prefs.ui.installGuideDismissed &&
+      !location.pathname.includes('/pr-preview/'),
   );
 
   function dismiss(): void {
