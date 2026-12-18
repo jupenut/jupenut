@@ -1,4 +1,4 @@
-# Runs every test, then publishes the site to the gh-pages branch.
+# Runs every check, then publishes the app to the gh-pages branch.
 # Runs whenever a change is merged into main.
 name: Test and publish
 
@@ -10,29 +10,27 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: gh-pages
-  cancel-in-progress: false
-
 jobs:
-  test-and-publish:
+  test:
+    uses: ./.github/workflows/test.yml
+
+  publish:
+    needs: test
     runs-on: ubuntu-latest
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - uses: actions/download-artifact@v4
         with:
-          node-version: 22
-
-      - name: Run the tests
-        run: npm test
-
-      - name: Check the test files with Python's own ZIP and XML readers
-        run: python3 tools/validate_docx.py tests/output
+          name: site
+          path: dist
 
       - name: Publish the site
         uses: JamesIves/github-pages-deploy-action@v4
         with:
-          folder: site
+          folder: dist
           branch: gh-pages
           clean-exclude: pr-preview/

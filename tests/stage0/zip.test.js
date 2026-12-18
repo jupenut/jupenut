@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { inflateRawSync } from 'node:zlib';
-import { crc32, createZip, readZip, extract, writeZip, ZipError } from '../site/lib/zip.js';
+import { crc32, createZip, readZip, extract, writeZip, ZipError } from '../../public/lab/lib/zip.js';
 
 const text = (s) => new TextEncoder().encode(s);
 const decode = (b) => new TextDecoder().decode(b);

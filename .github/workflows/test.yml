@@ -1,0 +1,56 @@
+# Every check, shared by the preview and publish workflows. A failure here
+# stops the change from being previewed, merged or published.
+name: Tests
+
+on:
+  workflow_call:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Check types and Svelte components
+        run: npm run check
+
+      - name: Engine tests
+        run: npm test
+
+      - name: Stage 0 DOCX tests
+        run: npm run test:stage0
+
+      - name: Check the Stage 0 test files with Python's own ZIP and XML readers
+        run: npm run check-files
+
+      - name: Build
+        run: npm run build
+
+      - name: Install test browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Browser tests in Chromium, Firefox and WebKit
+        run: npm run test:browser
+
+      - name: Keep the failure details
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: test-results/
+          retention-days: 7
+
+      - name: Keep the built site for publishing
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: dist/
+          retention-days: 3
