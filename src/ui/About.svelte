@@ -65,6 +65,12 @@
   <p class="note">It isn’t a grammar or general spelling checker, and it never rewrites your sentences.</p>
 </section>
 
+<section class="card" aria-labelledby="contact-heading">
+  <h2 id="contact-heading">Contact and feature requests</h2>
+  <p>Found a problem, or have an idea for a check? Email <a href="mailto:contact@curlyquotes.uk">contact@curlyquotes.uk</a>.</p>
+  <p class="note">Please don’t send your manuscript. A sentence or two showing the problem is enough.</p>
+</section>
+
 <section class="card" aria-labelledby="version-heading">
   <h2 id="version-heading">Version</h2>
   <p class="note">Version {version}, updated {updated}.</p>

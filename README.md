@@ -4,7 +4,7 @@ A free, private formatting and quality-control tool for authors. It finds and fi
 
 Everything runs on the author's own device. Manuscripts are never uploaded anywhere.
 
-The app is published at <https://jupenut.github.io/jupenut/>.
+The app is published at <https://curlyquotes.uk/> (the old address, <https://jupenut.github.io/jupenut/>, forwards there).
 
 ## Status: Stage 5, large manuscripts
 
