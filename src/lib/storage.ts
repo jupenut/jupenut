@@ -117,3 +117,35 @@ export async function requestPersistentStorage(): Promise<boolean> {
     return false;
   }
 }
+
+// ---------- The temporary store: manuscripts and review progress ----------
+
+export interface TemporaryStore {
+  get<T>(key: string): Promise<T | undefined>;
+  put(key: string, value: unknown): Promise<void>;
+  /** Removes every saved manuscript and its history. Preferences live elsewhere and are never touched. */
+  clear(): Promise<void>;
+}
+
+let temporary: Promise<TemporaryStore | null> | null = null;
+
+/** Opens the temporary store, or gives null when the browser won't allow storage (then nothing is saved). */
+export function openTemporaryStore(pathname = location.pathname): Promise<TemporaryStore | null> {
+  temporary ??= openDatabase(databaseName(pathname))
+    .then<TemporaryStore>((db) => ({
+      get: <T>(key: string) => run<T>(db, SESSION_STORE, 'readonly', (s) => s.get(key) as IDBRequest<T>),
+      put: async (key, value) => {
+        await run(db, SESSION_STORE, 'readwrite', (s) => s.put(value, key));
+      },
+      clear: async () => {
+        await run(db, SESSION_STORE, 'readwrite', (s) => s.clear());
+      },
+    }))
+    .catch(() => null);
+  return temporary;
+}
+
+/** For tests: forget the cached connection. */
+export function resetTemporaryStore(): void {
+  temporary = null;
+}

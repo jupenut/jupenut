@@ -68,6 +68,8 @@
   const PAGE = 50;
   let historyLimit = $state(PAGE);
   let allLimit: Record<string, number> = $state({});
+  // Groups start closed, and their items are only drawn once opened.
+  let open: Record<string, boolean> = $state({});
   let compareLimit = $state(20);
 
   const groups = $derived(
@@ -182,8 +184,9 @@
     {#each groups as group (group.info.id)}
       {@const limit = allLimit[group.info.id] ?? PAGE}
       {@const pendingHere = group.entries.filter((e) => e.status === 'pending').length}
-      <details class="group">
+      <details class="group" ontoggle={(e) => (open[group.info.id] = (e.currentTarget as HTMLDetailsElement).open)}>
         <summary><span class="name">{group.info.name}</span><span class="counts">{fmt(group.entries.length)}{pendingHere ? ` · ${fmt(pendingHere)} to review` : ''}</span></summary>
+        {#if open[group.info.id]}
         <ol class="items">
           {#each group.entries.slice(0, limit) as e (e.finding.id)}
             <li class={`item ${e.status}`}>
@@ -201,6 +204,7 @@
         </ol>
         {#if group.entries.length > limit}
           <button type="button" class="secondary more" onclick={() => (allLimit[group.info.id] = limit + PAGE)}>Show more</button>
+        {/if}
         {/if}
       </details>
     {/each}

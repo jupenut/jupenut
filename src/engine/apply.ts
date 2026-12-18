@@ -80,7 +80,29 @@ export function fixesOverlap(a: Finding, b: Finding): boolean {
   return ra[0] < rb[1] && rb[0] < ra[1];
 }
 
-/** Applies corrections that don't overlap. Text fixes go from the end of each paragraph backwards, so positions stay valid. */
+/** Applies one paragraph's corrections. Text fixes go from the end backwards, so positions stay valid. */
+export function applyToParagraph(p: Paragraph, list: Finding[]): { paragraph: Paragraph; deleted: boolean } {
+  let out = p;
+  let deleted = false;
+  for (const c of list) {
+    const fix = c.fix;
+    if (!fix) continue;
+    if (fix.type === 'delete-paragraph') deleted = true;
+    if (fix.type === 'paragraph') out = { ...out, ...fix.props };
+    if (fix.type === 'text' && fix.paragraph) out = { ...out, ...fix.paragraph };
+  }
+  const ranged = list
+    .filter((c) => c.fix?.type === 'text' || c.fix?.type === 'format')
+    .sort((a, b) => (textRange(b.fix!)![0] - textRange(a.fix!)![0]) || (textRange(b.fix!)![1] - textRange(a.fix!)![1]));
+  for (const c of ranged) {
+    const fix = c.fix!;
+    if (fix.type === 'text') out = applyTextFix(out, fix.start, fix.end, fix.replacement);
+    else if (fix.type === 'format') out = applyFormatFix(out, fix.start, fix.end, fix.font, fix.sizePt);
+  }
+  return { paragraph: out, deleted };
+}
+
+/** Applies corrections that don't overlap, leaving the original untouched. */
 export function applyCorrections(manuscript: Manuscript, corrections: Finding[]): Manuscript {
   const byParagraph = new Map<number, Finding[]>();
   for (const c of corrections) {
@@ -95,22 +117,9 @@ export function applyCorrections(manuscript: Manuscript, corrections: Finding[])
   const paragraphs = manuscript.paragraphs.map((p, index) => {
     const list = byParagraph.get(index);
     if (!list) return p;
-    let out = p;
-    for (const c of list) {
-      const fix = c.fix!;
-      if (fix.type === 'delete-paragraph') deleted.add(index);
-      if (fix.type === 'paragraph') out = { ...out, ...fix.props };
-      if (fix.type === 'text' && fix.paragraph) out = { ...out, ...fix.paragraph };
-    }
-    const ranged = list
-      .filter((c) => c.fix!.type === 'text' || c.fix!.type === 'format')
-      .sort((a, b) => (textRange(b.fix!)![0] - textRange(a.fix!)![0]) || (textRange(b.fix!)![1] - textRange(a.fix!)![1]));
-    for (const c of ranged) {
-      const fix = c.fix!;
-      if (fix.type === 'text') out = applyTextFix(out, fix.start, fix.end, fix.replacement);
-      else if (fix.type === 'format') out = applyFormatFix(out, fix.start, fix.end, fix.font, fix.sizePt);
-    }
-    return out;
+    const result = applyToParagraph(p, list);
+    if (result.deleted) deleted.add(index);
+    return result.paragraph;
   });
   const kept = paragraphs.filter((_, i) => !deleted.has(i));
   return { ...manuscript, paragraphs: deleted.size ? kept.map((p, id) => ({ ...p, id })) : kept };

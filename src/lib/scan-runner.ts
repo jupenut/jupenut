@@ -57,15 +57,21 @@ function job<T>(request: WorkerRequest, pick: (m: ScanMessage) => T | undefined,
   });
 }
 
-export function runScan(manuscript: Manuscript, prefs: Preferences, onProgress: (fraction: number) => void, signal: AbortSignal): Promise<ScanResult> {
-  return job({ type: 'scan', manuscript, prefs }, (m) => (m.type === 'done' ? m.result : undefined), onProgress, signal);
+/** Runs the checks. With `save`, the worker also saves the results for picking up later. */
+export function runScan(manuscript: Manuscript, prefs: Preferences, onProgress: (fraction: number) => void, signal: AbortSignal, save = true): Promise<ScanResult> {
+  return job({ type: 'scan', manuscript, prefs, save }, (m) => (m.type === 'done' ? m.result : undefined), onProgress, signal);
 }
 
 /** Opens a Word file in the background. The bytes are copied, so the caller keeps the original. */
-export function openWordFile(bytes: ArrayBuffer, name: string): Promise<Manuscript> {
-  return job({ type: 'open-docx', bytes: bytes.slice(0), name }, (m) => (m.type === 'opened' ? m.manuscript : undefined));
+export function openWordFile(bytes: ArrayBuffer, name: string, save = true): Promise<Manuscript> {
+  return job({ type: 'open-docx', bytes: bytes.slice(0), name, save }, (m) => (m.type === 'opened' ? m.manuscript : undefined));
 }
 
 export function saveCorrectedWordFile(bytes: ArrayBuffer, name: string, corrections: Finding[]): Promise<SavedWordFile> {
   return job({ type: 'save-docx', bytes: bytes.slice(0), name, corrections }, (m) => (m.type === 'saved' ? m.result : undefined));
+}
+
+/** Builds the clipboard HTML and plain text in the background, so long texts never stall the screen. */
+export function prepareCopy(manuscript: Manuscript): Promise<{ html: string; text: string }> {
+  return job({ type: 'copy', manuscript }, (m) => (m.type === 'copied' ? { html: m.html, text: m.text } : undefined));
 }

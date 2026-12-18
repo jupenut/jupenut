@@ -97,7 +97,7 @@ test.describe('pasting converted rich text from an iPhone app', () => {
     const m = await importHtml(page, sample('apple-converted.html'));
     expect(m.sourceApp).toBe('apple-converted');
     expect(m.reliable).toEqual({ fontSize: false, spaceBefore: false });
-    expect(m.notes.map((n) => n.code)).toEqual(['font-size-unreliable', 'space-before-lost']);
+    expect(m.notes.map((n) => n.code)).toEqual(['iphone-paste']);
 
     const [heading, body, last] = m.paragraphs;
     expect(heading!.runs[0]).toMatchObject({ text: 'Chapter Three', bold: true, italic: false, font: 'Times New Roman' });

@@ -35,7 +35,7 @@ test('the preview shows normal-sized text and explains why', async ({ page }) =>
     Object.defineProperty(event, 'clipboardData', { value: data });
     el.dispatchEvent(event);
   }, CONVERTED);
-  await expect(page.getByText(/Font sizes can’t be trusted when pasting on an iPhone or iPad/)).toBeVisible();
+  await expect(page.getByText(/Text pasted on an iPhone or iPad doesn’t bring its font sizes/)).toBeVisible();
   // 12 point is 16 CSS pixels.
   await expect(page.locator('.sheet span', { hasText: /^fine$/ })).toHaveCSS('font-size', '16px');
 });

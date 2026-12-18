@@ -77,7 +77,7 @@ export function scanManuscript(manuscript: Manuscript, prefs: Preferences, onPro
       skipped.push({ check: id, reason: 'Only plain text arrived, so there’s no formatting to compare.' });
     }
   } else if (!manuscript.reliable.fontSize) {
-    skipped.push({ check: 'fonts', reason: 'Font sizes can’t be trusted for this paste, so only font names were compared.' });
+    skipped.push({ check: 'fonts', reason: 'Pasted text doesn’t bring accurate font sizes on an iPhone or iPad, so only font names were compared.' });
   }
 
   const decisions: Decision[] = [];

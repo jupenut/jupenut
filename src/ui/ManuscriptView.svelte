@@ -6,21 +6,37 @@
   import { sourceName } from '../engine/paste/detect';
   import { copyFormatted, type PreparedCopy } from '../lib/copy-out';
   import { saveFile } from '../lib/save-file';
-  import { runScan, saveCorrectedWordFile, ScanCancelled, type WordFile } from '../lib/scan-runner';
+  import { prepareCopy, runScan, saveCorrectedWordFile, ScanCancelled, type WordFile } from '../lib/scan-runner';
   import type { SavedWordFile } from '../engine/docx';
   import { prefsState } from '../lib/prefs-state.svelte';
   import type { ScanResult } from '../engine/scan';
   import type { Preferences } from '../engine/prefs';
   import ParagraphView from './ParagraphView.svelte';
   import Review from './Review.svelte';
-  import { activeCorrections, corrected, createSession, type Session } from '../engine/session';
+  import { activeCorrections, createSession, restoreSession, seedCorrected, updateCorrected, type CorrectedState, type Entry, type Session, type Status } from '../engine/session';
+  import { forgetScan, saveDecisions, saveManuscript } from '../lib/recovery';
+
+  const nextFrame = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+  import { onMount } from 'svelte';
   import { reportCsv, reportName, reportPage } from '../engine/report';
 
-  let { manuscript = $bindable(), wordFile = null, onclear }: { manuscript: Manuscript; wordFile?: WordFile | null; onclear: () => void } = $props();
+  let {
+    manuscript = $bindable(),
+    wordFile = null,
+    restored = null,
+    onclear,
+  }: {
+    manuscript: Manuscript;
+    wordFile?: WordFile | null;
+    /** A check and decisions saved last time, when carrying on. */
+    restored?: { scan: ScanResult; statuses: Record<string, [Status, Entry['how']]> | null } | null;
+    onclear: () => void;
+  } = $props();
 
   const DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
-  const PAGE_SIZE = 200;
+  // A page of paragraphs at a time keeps drawing quick on long books.
+  const PAGE_SIZE = 100;
   let page = $state(0);
   let editing: number | null = $state(null);
   let draft = $state('');
@@ -29,7 +45,7 @@
   let copyFailed = $state(false);
 
   // Checking. The original is never changed: the results hold a corrected copy.
-  let scan = $state<ScanResult | null>(null);
+  let scan = $state.raw<ScanResult | null>(null);
   let checking = $state(false);
   let checkProgress = $state(0);
   let checkMessage = $state('');
@@ -39,11 +55,26 @@
   // The review session: what happened to each finding. The corrected text is
   // always the original plus the active corrections.
   let session = $state.raw<Session | null>(null);
-  const shown = $derived(session ? corrected(manuscript, session) : manuscript);
+  // Only paragraphs a decision touches are rebuilt, so taps stay instant on long books.
+  let correctedState: CorrectedState | null = null;
+  const shown = $derived.by(() => {
+    if (!session) {
+      correctedState = null;
+      return manuscript;
+    }
+    correctedState = updateCorrected(manuscript, session, correctedState);
+    return correctedState.manuscript;
+  });
   const total = $derived(manuscript.paragraphs.length);
   const pages = $derived(Math.max(1, Math.ceil(shown.paragraphs.length / PAGE_SIZE)));
   const visible = $derived(shown.paragraphs.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE));
-  const words = $derived(wordCount(manuscript));
+  // Counted just after the first draw, so opening a long book shows text straight away.
+  let words = $state(0);
+  $effect(() => {
+    const m = manuscript;
+    const timer = setTimeout(() => (words = wordCount(m)), 0);
+    return () => clearTimeout(timer);
+  });
 
   async function check(): Promise<void> {
     editing = null;
@@ -53,8 +84,13 @@
     controller = new AbortController();
     try {
       const prefs = $state.snapshot(prefsState.prefs) as Preferences;
-      const result = await runScan($state.snapshot(manuscript) as Manuscript, prefs, (f) => (checkProgress = f), controller.signal);
-      session = createSession(manuscript, result);
+      const result = await runScan(manuscript, prefs, (f) => (checkProgress = f), controller.signal);
+      // Short steps with a breath between, so the screen never stalls on a long book.
+      await nextFrame();
+      const fresh = createSession(manuscript, result);
+      correctedState = seedCorrected(manuscript, fresh, result.corrected);
+      await nextFrame();
+      session = fresh;
       scan = result;
       page = 0;
       copyMessage = '';
@@ -90,6 +126,44 @@
     return () => { current = false; clearTimeout(timer); };
   });
 
+  // Saving progress as you go, so closing the app loses nothing.
+  onMount(() => {
+    if (restored) {
+      const back = restoreSession(manuscript, restored.scan, restored.statuses ?? {});
+      correctedState = seedCorrected(manuscript, back, restored.scan.corrected);
+      session = back;
+      scan = restored.scan;
+    } else if (manuscript.source !== 'docx') {
+      // Word files are saved by the worker that opened them.
+      void saveManuscript(manuscript, wordFile, wordCount(manuscript));
+    }
+  });
+  let lastSavedManuscript: Manuscript | null = null;
+  $effect(() => {
+    const m = manuscript;
+    if (scan) return;
+    if (lastSavedManuscript === null) {
+      lastSavedManuscript = m;
+      return;
+    }
+    if (m === lastSavedManuscript) return;
+    lastSavedManuscript = m;
+    const timer = setTimeout(() => void saveManuscript(m, wordFile, words), 500);
+    return () => clearTimeout(timer);
+  });
+  let lastSavedSession: Session | null = null;
+  $effect(() => {
+    const s = session;
+    if (!s || s === lastSavedSession) return;
+    if (lastSavedSession === null) {
+      lastSavedSession = s;
+      return;
+    }
+    lastSavedSession = s;
+    const timer = setTimeout(() => void saveDecisions(s), 400);
+    return () => clearTimeout(timer);
+  });
+
   const reportBase = $derived(manuscript.fileName ?? 'Pasted text');
   async function saveReport(kind: 'csv' | 'html'): Promise<void> {
     if (!session || !scan) return;
@@ -121,6 +195,7 @@
     scan = null;
     session = null;
     page = 0;
+    void forgetScan(manuscript, wordFile, words);
     copyMessage = '';
   }
 
@@ -130,10 +205,13 @@
   $effect(() => {
     const current = shown;
     prepared = null;
+    let live = true;
     const timer = setTimeout(() => {
-      prepared = { html: toHtml(current), text: toPlainText(current) };
-    }, 50);
-    return () => clearTimeout(timer);
+      prepareCopy(current)
+        .then((ready) => { if (live) prepared = ready; })
+        .catch(() => { if (live) prepared = { html: toHtml(current), text: toPlainText(current) }; });
+    }, 150);
+    return () => { live = false; clearTimeout(timer); };
   });
 
   async function copy(): Promise<void> {

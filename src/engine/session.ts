@@ -8,7 +8,8 @@
 import type { Finding } from './checks/types';
 import type { Manuscript } from './model';
 import { paragraphText } from './model';
-import { applyCorrections, fixesOverlap } from './apply';
+import { applyCorrections, applyToParagraph, fixesOverlap } from './apply';
+import type { Paragraph } from './model';
 import type { ScanResult } from './scan';
 
 export type Status =
@@ -189,4 +190,90 @@ export function replacementOf(entry: Entry): string {
   if (p.spaceBeforePt !== undefined && p.spaceBeforePt !== null) parts.push(`space before ${p.spaceBeforePt} pt`);
   if (p.align !== undefined) parts.push(`${p.align === 'center' ? 'centred' : p.align === 'justify' ? 'justified' : `${p.align}-aligned`}`);
   return parts.join(', ');
+}
+
+// ---------- Keeping the corrected version up to date cheaply ----------
+
+/**
+ * The corrected manuscript, plus what's needed to update it after a decision
+ * without redoing the whole book: only paragraphs whose active corrections
+ * changed are rebuilt. On a 200,000-word manuscript that keeps each tap instant.
+ */
+export interface CorrectedState {
+  manuscript: Manuscript;
+  signatures: string[];
+  paragraphs: Paragraph[];
+  deleted: boolean[];
+}
+
+export function updateCorrected(original: Manuscript, session: Session, previous?: CorrectedState | null): CorrectedState {
+  const byParagraph = new Map<number, Finding[]>();
+  for (const e of session.entries) {
+    if (!isActive(e) || !e.finding.fix) continue;
+    const list = byParagraph.get(e.finding.paragraph);
+    if (list) list.push(e.finding);
+    else byParagraph.set(e.finding.paragraph, [e.finding]);
+  }
+  const n = original.paragraphs.length;
+  const signatures: string[] = new Array(n);
+  const paragraphs: Paragraph[] = new Array(n);
+  const deleted: boolean[] = new Array(n);
+  let anyDeleted = false;
+  let changed = !previous || previous.paragraphs.length !== n;
+  for (let i = 0; i < n; i++) {
+    const list = byParagraph.get(i);
+    const signature = list ? list.map((f) => f.id).sort().join('|') : '';
+    signatures[i] = signature;
+    if (previous && previous.signatures[i] === signature && previous.paragraphs.length === n) {
+      paragraphs[i] = previous.paragraphs[i]!;
+      deleted[i] = previous.deleted[i]!;
+    } else {
+      changed = true;
+      if (!list) {
+        paragraphs[i] = original.paragraphs[i]!;
+        deleted[i] = false;
+      } else {
+        const result = applyToParagraph(original.paragraphs[i]!, list);
+        paragraphs[i] = result.paragraph;
+        deleted[i] = result.deleted;
+      }
+    }
+    if (deleted[i]) anyDeleted = true;
+  }
+  if (!changed && previous) return previous;
+  const kept = anyDeleted ? paragraphs.filter((_, i) => !deleted[i]).map((p, id) => ({ ...p, id })) : paragraphs;
+  return { manuscript: { ...original, paragraphs: kept }, signatures, paragraphs, deleted };
+}
+
+/** Starts the cache from a corrected copy made in the background worker (the automatic corrections). */
+export function seedCorrected(original: Manuscript, session: Session, correctedCopy: Manuscript): CorrectedState | null {
+  if (correctedCopy.paragraphs.length !== original.paragraphs.length) return null;
+  const byParagraph = new Map<number, string[]>();
+  for (const e of session.entries) {
+    if (e.status !== 'auto' || !e.finding.fix) continue;
+    const list = byParagraph.get(e.finding.paragraph);
+    if (list) list.push(e.finding.id);
+    else byParagraph.set(e.finding.paragraph, [e.finding.id]);
+  }
+  const signatures = original.paragraphs.map((_, i) => (byParagraph.get(i) ?? []).sort().join('|'));
+  return { manuscript: correctedCopy, signatures, paragraphs: correctedCopy.paragraphs, deleted: original.paragraphs.map(() => false) };
+}
+
+/** Rebuilds a session after a restart: the scan's findings with the saved decisions. */
+export function restoreSession(original: Manuscript, scan: ScanResult, statuses: Record<string, [Status, Entry['how']]>): Session {
+  const fresh = createSession(original, scan);
+  return {
+    ...fresh,
+    entries: fresh.entries.map((e) => {
+      const saved = statuses[e.finding.id];
+      return saved ? { ...e, status: saved[0], how: saved[1] } : e;
+    }),
+  };
+}
+
+/** Just the decisions, for saving: a few bytes per finding. */
+export function sessionStatuses(session: Session): Record<string, [Status, Entry['how']]> {
+  const out: Record<string, [Status, Entry['how']]> = {};
+  for (const e of session.entries) out[e.finding.id] = [e.status, e.how];
+  return out;
 }

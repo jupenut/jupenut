@@ -10,6 +10,10 @@
   import InstallGuide from './ui/InstallGuide.svelte';
   import UpdatePrompt from './ui/UpdatePrompt.svelte';
   import PreviewBanner from './ui/PreviewBanner.svelte';
+  import RecoveryPrompt from './ui/RecoveryPrompt.svelte';
+  import { clearRecovery, findRecovery, loadRecovery, type RecoveryMeta } from './lib/recovery';
+  import type { ScanResult } from './engine/scan';
+  import type { Entry, Status } from './engine/session';
 
   type Screen = 'check' | 'settings' | 'about';
   const screenFromHash = (): Screen => {
@@ -18,12 +22,49 @@
   };
 
   let screen: Screen = $state(screenFromHash());
-  let manuscript: Manuscript | null = $state(null);
+  // Raw state: a manuscript is replaced whole on each change, never edited in
+  // place, so deep reactivity on thousands of paragraphs isn't needed.
+  let manuscript = $state.raw<Manuscript | null>(null);
   /** The original Word file, kept unchanged, when one was opened. */
   let wordFile: WordFile | null = $state.raw(null);
+  /** Saved progress from last time, offered on the first screen. */
+  let recovery = $state.raw<RecoveryMeta | null>(null);
+  let resuming = $state(false);
+  let restored = $state.raw<{ scan: ScanResult; statuses: Record<string, [Status, Entry['how']]> | null } | null>(null);
+
+  async function resume(): Promise<void> {
+    resuming = true;
+    try {
+      const saved = await loadRecovery();
+      if (saved) {
+        restored = saved.scan ? { scan: saved.scan, statuses: saved.statuses } : null;
+        wordFile = saved.wordFile;
+        manuscript = saved.manuscript;
+      }
+    } finally {
+      resuming = false;
+      recovery = null;
+    }
+  }
+
+  async function discard(): Promise<void> {
+    if (!confirm('Start fresh? The saved text and its review progress are deleted from this device.')) return;
+    await clearRecovery();
+    recovery = null;
+  }
+
+  function clearText(): void {
+    manuscript = null;
+    wordFile = null;
+    restored = null;
+    void clearRecovery();
+  }
 
   onMount(() => {
     initPreferences();
+    findRecovery().then((meta) => {
+      if (!manuscript) recovery = meta;
+    });
     const onHash = () => {
       screen = screenFromHash();
       window.scrollTo(0, 0);
@@ -59,9 +100,12 @@
 
   {#if screen === 'check'}
     {#if manuscript}
-      <ManuscriptView bind:manuscript {wordFile} onclear={() => { manuscript = null; wordFile = null; }} />
+      <ManuscriptView bind:manuscript {wordFile} {restored} onclear={clearText} />
     {:else}
-      <PasteArea onimported={(m, file) => { manuscript = m; wordFile = file ?? null; }} />
+      {#if recovery}
+        <RecoveryPrompt meta={recovery} busy={resuming} onresume={resume} ondiscard={discard} />
+      {/if}
+      <PasteArea onimported={(m, file) => { restored = null; recovery = null; manuscript = m; wordFile = file ?? null; }} />
     {/if}
   {:else if screen === 'settings'}
     <Settings />
