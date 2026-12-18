@@ -48,13 +48,13 @@ export function buildManuscript(
   if (!reliable.fontSize) {
     notes.push({
       code: 'font-size-unreliable',
-      message: 'Font sizes can’t be trusted when pasting from this app on an iPhone or iPad (12 point text can arrive as about 19 point), so the font size check will be switched off. Word files keep the real sizes, once the app can open them.',
+      message: 'Font sizes can’t be trusted when pasting on an iPhone or iPad (12 point text arrives much larger), so the font size check will be switched off, and copying out leaves sizes for your writing app to decide. Word files keep the real sizes, once the app can open them.',
     });
   }
   if (!reliable.spaceBefore) {
     notes.push({
       code: 'space-before-lost',
-      message: 'Space before paragraphs is lost when pasting from this app on an iPhone or iPad. Only space after will be compared.',
+      message: 'Space before paragraphs is lost when pasting on an iPhone or iPad. Only space after will be compared.',
     });
   }
   if (!paragraphs.some((p) => p.runs.length)) {

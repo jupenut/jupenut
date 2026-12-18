@@ -36,8 +36,14 @@ describe('what can be trusted', () => {
     expect(reliabilityFor('unknown', { appleMobile: false, sawPostScriptFonts: true })).toEqual({ fontSize: false, spaceBefore: false });
   });
 
-  it('trusts Word on an iPhone', () => {
-    expect(reliabilityFor('word', phone)).toEqual({ fontSize: true, spaceBefore: true });
+  it('distrusts every formatted paste on an iPhone, even when the app isn’t recognised', () => {
+    expect(reliabilityFor('unknown', phone)).toEqual({ fontSize: false, spaceBefore: false });
+    expect(reliabilityFor('word', phone)).toEqual({ fontSize: false, spaceBefore: false });
+  });
+
+  it('trusts Word and unknown apps on a computer', () => {
+    expect(reliabilityFor('word', desktop)).toEqual({ fontSize: true, spaceBefore: true });
+    expect(reliabilityFor('unknown', desktop)).toEqual({ fontSize: true, spaceBefore: true });
   });
 
   it('recognises iPhones and iPads, including iPads asking for desktop pages', () => {

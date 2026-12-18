@@ -82,13 +82,12 @@ export const ELLIPSIS_OPTIONS: ReadonlyArray<{ value: EllipsisStyle; label: stri
 
 export const SCENE_BREAK_MARKERS = ['* * *', '***', '#', '⁂', '~'] as const;
 
-export function defaultPreferences(language = 'en-GB'): Preferences {
+export function defaultPreferences(_language = 'en-GB'): Preferences {
   const checks: Record<string, CheckMode> = {};
   for (const check of CHECKS) checks[check.id] = check.defaultMode;
   return {
     version: 1,
-    // British publishing mostly uses single quotes for dialogue; elsewhere double.
-    dialogueStyle: /^en-(GB|IE|AU|NZ)/i.test(language) ? 'single' : 'double',
+    dialogueStyle: 'double',
     dashStyle: 'em-closed',
     ellipsisStyle: 'character',
     sceneBreakMarker: '* * *',

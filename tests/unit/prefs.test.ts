@@ -9,8 +9,8 @@ describe('preferences', () => {
     expect(new Set(CHECKS.map((c) => c.id)).size).toBe(22);
   });
 
-  it('defaults to single quotes for British English and double elsewhere', () => {
-    expect(defaultPreferences('en-GB').dialogueStyle).toBe('single');
+  it('defaults to double quotes for dialogue', () => {
+    expect(defaultPreferences('en-GB').dialogueStyle).toBe('double');
     expect(defaultPreferences('en-US').dialogueStyle).toBe('double');
   });
 

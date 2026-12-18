@@ -23,16 +23,17 @@ export interface ReliabilityHints {
 }
 
 /**
- * Stage 0 found that text pasted on an iPhone from the Google Docs app arrives
- * with font sizes scaled up (12 pt read as about 18.8 pt) and without space
- * before paragraphs. Those measurements are marked as unreliable so the checks
- * that depend on them can switch off and say why.
+ * Text pasted on an iPhone or iPad arrives with font sizes scaled up (Stage 0
+ * read 12 pt as about 18.8 pt; copying it back gave 24 pt) and without space
+ * before paragraphs. Safari converts the app's clipboard first and can strip
+ * the markers that say which app it came from, so this applies to every
+ * formatted paste on those devices, not just ones recognised as Google Docs.
+ * The checks that depend on these measurements switch off and say why, and
+ * copying out leaves font sizes out.
  */
 export function reliabilityFor(source: SourceApp, hints: ReliabilityHints): Manuscript['reliable'] {
   if (source === 'plain-text') return { fontSize: false, spaceBefore: false };
-  const converted = source === 'apple-converted' || hints.sawPostScriptFonts;
-  const googleOnIphone = source === 'google-docs' && hints.appleMobile;
-  if (converted || googleOnIphone) return { fontSize: false, spaceBefore: false };
+  if (hints.appleMobile || source === 'apple-converted' || hints.sawPostScriptFonts) return { fontSize: false, spaceBefore: false };
   return { fontSize: true, spaceBefore: true };
 }
 
