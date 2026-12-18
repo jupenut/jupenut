@@ -35,7 +35,7 @@ export default defineConfig({
         scope: './',
         display: 'standalone',
         background_color: '#f6f4ef',
-        theme_color: '#1f6f5c',
+        theme_color: '#4338ca',
         icons: [
           { src: 'apple-touch-icon.png', sizes: '180x180', type: 'image/png', purpose: 'any' },
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
