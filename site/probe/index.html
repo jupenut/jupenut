@@ -43,8 +43,11 @@
         <option>Other</option>
       </select>
     </label>
-    <p></p>
-    <div id="paste" class="paste" contenteditable="true" role="textbox" aria-label="Paste here" spellcheck="false">Tap here, then paste.</div>
+    <div class="row">
+      <button id="pasteButton" type="button">Paste from clipboard</button>
+    </div>
+    <p class="note">If a Paste bubble appears, tap it. Or tap the box below, tap again inside it, and choose Paste.</p>
+    <div id="paste" class="paste" contenteditable="true" role="textbox" aria-label="Paste here" spellcheck="false">Or paste here.</div>
     <p id="pasteStatus" class="status" aria-live="polite"></p>
 
     <div id="results" hidden>
