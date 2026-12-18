@@ -9,6 +9,7 @@ import { unmatchedPairs } from './pairs';
 import { doubleSpaces, tabIndents, trailingSpaces } from './spaces';
 import { alignment, blankParagraphs, firstLineIndent, fonts, paragraphSpacing } from './layout';
 import { chapterHeadings, chapterNumbering, pageBreaks, sceneBreaks } from './structure';
+import { spelling } from './spelling';
 import { CHECKS } from '../prefs';
 
 export const ALL_CHECKS: readonly Check[] = [
@@ -33,6 +34,7 @@ export const ALL_CHECKS: readonly Check[] = [
   chapterHeadings,
   sceneBreaks,
   chapterNumbering,
+  spelling,
   pageBreaks,
 ];
 

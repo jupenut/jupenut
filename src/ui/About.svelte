@@ -18,8 +18,14 @@
 
 <section class="card" aria-labelledby="status-heading">
   <h2 id="status-heading">What works so far</h2>
-  <p>Opening Word files and pasting formatted text, all 22 checks with automatic corrections when they’re certain, going through suggestions one by one with undo and before-and-after views, reports, saving a corrected Word file or copying the text back out, settings with backup, offline use, picking up where you left off after closing the app, and long manuscripts.</p>
+  <p>Opening Word files and pasting formatted text, all 23 checks (including British or American spelling) with automatic corrections when they’re certain, going through suggestions one by one with undo and before-and-after views, reports, saving a corrected Word file or copying the text back out, settings with backup, offline use, picking up where you left off after closing the app, and long manuscripts.</p>
   <p class="note">Version {version}. <a href="lab/">Test pages</a> for capturing clipboard samples and timing Word files.</p>
+</section>
+
+<section class="card" aria-labelledby="credits-heading">
+  <h2 id="credits-heading">Credits</h2>
+  <p>The British and American spelling pairs come from the English Speller Database by Kevin Atkinson (<a href="https://github.com/en-wl/wordlist">github.com/en-wl/wordlist</a>).</p>
+  <p class="note">Copyright 2000-2026 by Kevin Atkinson. Permission to use, copy, modify, distribute, and sell any part of the English Speller Database (ESDB, previously known as SCOWLv2), or word lists created from it, is hereby granted without fee, provided that the above copyright notice appears in all copies and that both the above copyright notice and this notice appear in supporting documentation. Kevin Atkinson makes no representations about the suitability of this database for any purpose. It is provided "as is" without express or implied warranty.</p>
 </section>
 
 <style>

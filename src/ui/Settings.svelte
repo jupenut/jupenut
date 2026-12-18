@@ -1,6 +1,6 @@
 <script lang="ts">
   import {
-    CHECKS, DASH_OPTIONS, DIALOGUE_OPTIONS, ELLIPSIS_OPTIONS, SCENE_BREAK_MARKERS,
+    CHECKS, DASH_OPTIONS, DIALOGUE_OPTIONS, ELLIPSIS_OPTIONS, SCENE_BREAK_MARKERS, SPELLING_OPTIONS,
     defaultPreferences, exportPreferences, importPreferences, preferencesFileName, ImportError, type CheckMode,
   } from '../engine/prefs';
   import { prefsState, replacePreferences } from '../lib/prefs-state.svelte';
@@ -145,6 +145,17 @@
         <span><strong>{option.label}</strong><span class="example">{option.example}</span></span>
       </label>
     {/each}
+  </fieldset>
+
+  <fieldset>
+    <legend>Spelling</legend>
+    {#each SPELLING_OPTIONS as option (option.value)}
+      <label class="choice">
+        <input type="radio" name="spelling" value={option.value} bind:group={prefsState.prefs.spelling} />
+        <span><strong>{option.label}</strong><span class="example">{option.example}</span></span>
+      </label>
+    {/each}
+    <p class="note">Spellings from the other variety come to you for review; nothing is changed on its own. If you use one on purpose, tap Ignore for that place, or Always ignore for the word everywhere.</p>
   </fieldset>
 
   <fieldset>
