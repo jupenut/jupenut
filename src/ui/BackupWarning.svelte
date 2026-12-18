@@ -1,6 +1,7 @@
 <script lang="ts">
-  // The reminder to keep a backup. Shown in full on the start screen and the
-  // About page, shorter on the start screen, and as one line next to the copy and save buttons.
+  // The reminder to keep a backup. On the About page it opens to show how;
+  // on the start screen it's one line, and beside the copy and save buttons
+  // it's a short note.
   let { size = 'short' }: { size?: 'full' | 'short' | 'compact' } = $props();
 </script>
 
@@ -11,11 +12,11 @@
     <p><strong>Always back up your manuscript first.</strong></p>
   </div>
 {:else}
-  <div class="backup" role="note">
-    <p><strong>Always back up your manuscript first.</strong></p>
+  <details class="backup">
+    <summary><strong>Always back up your manuscript first.</strong> <span class="hint">Tap to see how</span></summary>
     <p>Before you check anything, save a copy of your manuscript somewhere safe: in Google Docs, File &gt; Make a copy; in Word or Pages, Save As or Duplicate. Then if anything goes wrong while copying text back and forth, your original is still there.</p>
     <p>A Word file is never changed: you get a separate corrected copy. Pasted text is copied back out, so pasting it over your original replaces it. Check the result before you do.</p>
-  </div>
+  </details>
 {/if}
 
 <style>
@@ -30,4 +31,8 @@
   .backup p { margin: 0 0 8px; }
   .backup p:last-child { margin-bottom: 0; }
   .compact { padding: 8px 12px; font-size: 0.95em; }
+  summary { cursor: pointer; }
+  details[open] summary { margin-bottom: 8px; }
+  details[open] .hint { display: none; }
+  .hint { font-size: 0.9em; text-decoration: underline; white-space: nowrap; }
 </style>
