@@ -79,8 +79,23 @@
     return () => clearTimeout(timer);
   });
 
+  // The settings a check was made with, so a change made since (in Settings) can be pointed out.
+  const settingsKey = () => {
+    const { ui: _ui, ...rest } = $state.snapshot(prefsState.prefs) as Preferences;
+    return JSON.stringify(rest);
+  };
+  let checkedWith = $state('');
+  const settingsChanged = $derived(Boolean(scan) && checkedWith !== '' && checkedWith !== settingsKey());
+
+  async function checkAgain(): Promise<void> {
+    const decided = session?.entries.some((e) => e.status === 'accepted' || e.status === 'ignored' || e.status === 'undone');
+    if (decided && !confirm('Check again with your new settings? Your choices on this check will be replaced by a fresh check.')) return;
+    await check();
+  }
+
   async function check(): Promise<void> {
     editing = null;
+    closeSpot(false);
     checking = true;
     checkProgress = 0;
     checkMessage = '';
@@ -95,6 +110,7 @@
       await nextFrame();
       session = fresh;
       scan = result;
+      checkedWith = settingsKey();
       page = 0;
       copyMessage = '';
     } catch (error) {
@@ -136,6 +152,7 @@
       correctedState = seedCorrected(manuscript, back, restored.scan.corrected);
       session = back;
       scan = restored.scan;
+      checkedWith = settingsKey();
     } else if (manuscript.source !== 'docx') {
       // Word files are saved by the worker that opened them.
       void saveManuscript(manuscript, wordFile, wordCount(manuscript));
@@ -359,6 +376,12 @@
   {/if}
 
   <div class="card actions">
+    {#if settingsChanged}
+      <div class="changed" role="status">
+        <p>Your settings have changed since this check. Check again to use them.</p>
+        <button type="button" onclick={checkAgain} disabled={checking}>Check again</button>
+      </div>
+    {/if}
     {#if scan}<BackupWarning size="compact" />{/if}
     <div class="row">
       {#if !scan}
@@ -477,6 +500,8 @@
 </section>
 
 <style>
+  .changed { border: 2px solid var(--accent); border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; background: var(--soft); }
+  .changed p { margin: 0 0 8px; font-weight: 600; }
   .spot-bar {
     position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 30;
     max-width: 640px; margin: 0 auto; padding: 10px 12px; border-radius: 14px;

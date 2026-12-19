@@ -14,6 +14,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.3.1',
+    date: '19 December 2026',
+    changes: [
+      'Fixed: leaving Check text for another page and coming back no longer loses the check. Your results, decisions and place are all still there.',
+      'If you change your settings after a check, Check text says so, with a Check again button.',
+    ],
+  },
+  {
     version: '1.3.0',
     date: '19 December 2026',
     title: 'Show in text',
