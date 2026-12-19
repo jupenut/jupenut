@@ -9,13 +9,13 @@
   <p class="backup compact" role="note"><strong>Keep a backup.</strong> Before pasting corrected text over your manuscript, make sure you have a copy of the original.</p>
 {:else if size === 'short'}
   <div class="backup" role="note">
-    <p><strong>Always back up your manuscript first.</strong></p>
+    <p><strong>Always keep a backup of your work.</strong></p>
   </div>
 {:else}
   <details class="backup">
-    <summary><strong>Always back up your manuscript first.</strong> <span class="hint">Tap to see how</span></summary>
-    <p>Before you check anything, save a copy of your manuscript somewhere safe: in Google Docs, File &gt; Make a copy; in Word or Pages, Save As or Duplicate. Then if anything goes wrong while copying text back and forth, your original is still there.</p>
-    <p>A Word file is never changed: you get a separate corrected copy. Pasted text is copied back out, so pasting it over your original replaces it. Check the result before you do.</p>
+    <summary><strong>Always keep a backup of your work.</strong> <span class="hint">Tap to see how</span></summary>
+    <p>It’s good practice with any writing tool. To make one: in Google Docs, File &gt; Make a copy; in Word or Pages, Save As or Duplicate.</p>
+    <p>A Word file is never changed: you get a separate corrected copy. Pasted text is copied back out, so if you paste it over your original and then change your mind about a setting, a backup lets you go straight back.</p>
   </details>
 {/if}
 

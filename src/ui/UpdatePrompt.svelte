@@ -11,8 +11,8 @@
 
 {#if $needRefresh}
   <div class="banner" role="status">
-    <span>A new version is ready.</span>
-    <button type="button" onclick={() => updateServiceWorker(true)}>Tap to reload</button>
+    <span>An update is available.</span>
+    <button type="button" onclick={() => updateServiceWorker(true)}>Update</button>
     <button type="button" class="link" onclick={() => needRefresh.set(false)}>Later</button>
   </div>
 {:else if $offlineReady}
