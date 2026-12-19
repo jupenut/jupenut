@@ -2,6 +2,17 @@
   import BackupWarning from './BackupWarning.svelte';
   const version = __APP_VERSION__;
   const updated = __BUILD_DATE__;
+  let copied = $state(false);
+
+  async function copyAddress(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText('contact@curlyquotes.uk');
+      copied = true;
+      setTimeout(() => { copied = false; }, 2000);
+    } catch {
+      // Clipboard blocked: the address is on screen to copy by hand.
+    }
+  }
 </script>
 
 <h1>About</h1>
@@ -65,15 +76,19 @@
   <p class="note">It isn’t a grammar or general spelling checker, and it never rewrites your sentences.</p>
 </section>
 
-<section class="card" aria-labelledby="contact-heading">
+<section class="card" id="contact" aria-labelledby="contact-heading">
   <h2 id="contact-heading">Contact and feature requests</h2>
   <p>Found a problem, or have an idea for a check? Email <a href="mailto:contact@curlyquotes.uk">contact@curlyquotes.uk</a>.</p>
+  <div class="row">
+    <button type="button" class="secondary" onclick={copyAddress}>{copied ? 'Copied' : 'Copy address'}</button>
+  </div>
   <p class="note">Please don’t send your manuscript. A sentence or two showing the problem is enough.</p>
 </section>
 
 <section class="card" aria-labelledby="version-heading">
   <h2 id="version-heading">Version</h2>
   <p class="note">Version {version}, updated {updated}.</p>
+  <a class="button secondary" href="#whats-new">What’s new</a>
 </section>
 
 <section class="card" aria-labelledby="credits-heading">
