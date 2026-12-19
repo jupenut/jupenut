@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.1.1',
+    date: '19 December 2026',
+    changes: [
+      'Gentler wording for the backup reminder: keeping a backup is good practice with any writing tool.',
+      'Clearer wording about how checks work and how updates arrive, on the About page.',
+      'The update message now reads “An update is available”, with an Update button.',
+    ],
+  },
+  {
     version: '1.1.0',
     date: '19 December 2026',
     title: 'A new name and a new home',
