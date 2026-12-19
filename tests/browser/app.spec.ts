@@ -150,7 +150,7 @@ test.describe('settings', () => {
     expect(JSON.parse(exported).preferences.ellipsisStyle).toBe('spaced');
 
     await page.getByLabel('One ellipsis character').check();
-    await page.locator('input[type=file]').setInputFiles({ name: 'prefs.json', mimeType: 'application/json', buffer: Buffer.from(exported) });
+    await page.locator('input[type=file][accept*="json"]').setInputFiles({ name: 'prefs.json', mimeType: 'application/json', buffer: Buffer.from(exported) });
     await expect(page.getByText('Preferences imported.')).toBeVisible();
     await expect(page.getByLabel('Spaced full stops')).toBeChecked();
   });
@@ -160,7 +160,7 @@ test.describe('settings', () => {
     const dir = mkdtempSync(join(tmpdir(), 'prefs-'));
     const file = join(dir, 'novel.json');
     writeFileSync(file, '{"chapter": 1}');
-    await page.locator('input[type=file]').setInputFiles(file);
+    await page.locator('input[type=file][accept*="json"]').setInputFiles(file);
     await expect(page.getByText('That file isn’t a preferences file from this app.')).toBeVisible();
   });
 });
