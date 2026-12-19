@@ -7,6 +7,9 @@ import { paragraphFinding } from './util';
 
 const near = (a: number, b: number, tolerance = 0.75) => Math.abs(a - b) <= tolerance;
 const pt = (n: number) => `${Math.round(n * 10) / 10} pt`;
+/** Space around a paragraph in words: "12 pt of space", or "no space" when there's none. */
+const gap = (n: number) => (Math.abs(n) < 0.05 ? 'no space' : `${pt(n)} of space`);
+const gapAgain = (n: number) => (Math.abs(n) < 0.05 ? 'none' : pt(n));
 const isBodyLike = (l: Label | undefined) => l === 'body' || l === 'chapter-opening' || l === 'scene-opening';
 
 // ---------- Check 13: blank paragraphs ----------
@@ -66,11 +69,11 @@ export const paragraphSpacing: Check = {
       const parts: string[] = [];
       if (after !== null && !near(p.spaceAfterPt, after)) {
         props.spaceAfterPt = after;
-        parts.push(`${pt(p.spaceAfterPt)} after it, where most paragraphs have ${pt(after)}`);
+        parts.push(`${gap(p.spaceAfterPt)} after it, where most paragraphs have ${gapAgain(after)}`);
       }
       if (before !== null && p.spaceBeforePt !== null && !near(p.spaceBeforePt, before)) {
         props.spaceBeforePt = before;
-        parts.push(`${pt(p.spaceBeforePt)} before it, where most have ${pt(before)}`);
+        parts.push(`${gap(p.spaceBeforePt)} before it, where most have ${gapAgain(before)}`);
       }
       if (!parts.length) return;
       findings.push(paragraphFinding('paragraph-spacing', i, 'probable', `This paragraph has ${parts.join(', and ')}.`, { type: 'paragraph', props }));

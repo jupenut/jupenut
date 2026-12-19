@@ -17,6 +17,36 @@ describe('chapter heading wording', () => {
   ])('doesn’t mistake %j for a heading', (t) => expect(isChapterHeadingText(t)).toBe(false));
 });
 
+describe('numbered and titled headings', () => {
+  const heading = (text: string, style: Record<string, unknown> = { align: 'center' }) => ({ text, ...style });
+
+  it.each([
+    'ADVENTURE I. A SCANDAL IN BOHEMIA', 'VII. THE ADVENTURE OF THE BLUE CARBUNCLE', '1. The Arrival', 'Two: Home Again', 'Day 3', 'Letter Four', 'XII) The End',
+  ])('recognises %s when it is styled as a heading', (t) => {
+    expect(labelParagraphs(ms([heading(t), body(), body(), body()]))[0]).toBe('chapter-heading');
+  });
+
+  it('recognises one that is bold rather than centred', () => {
+    const m = ms([{ text: '1. The Arrival', runs: [{ ...plainRun('1. The Arrival'), bold: true }] }, body(), body()]);
+    expect(labelParagraphs(m)[0]).toBe('chapter-heading');
+  });
+
+  it.each([
+    '1. Buy milk and bread', 'Day 3', 'I went home early', 'Go Mild', 'The Vivid Sky',
+  ])('leaves %j alone when it is an ordinary paragraph', (t) => {
+    expect(labelParagraphs(ms([body(), { text: t, indentFirstPt: 36 }, body(), body()]))[1]).not.toBe('chapter-heading');
+  });
+
+  it.each(['Go Mild', 'The Vivid Sky', 'I went home'])('doesn’t take %j for a numbered heading even when centred', (t) => {
+    expect(labelParagraphs(ms([body(), heading(t), body(), body()]))[1]).not.toBe('chapter-heading');
+  });
+
+  it('doesn’t flag the space around such a heading', () => {
+    const m = ms([{ text: 'ADVENTURE I. A SCANDAL IN BOHEMIA', align: 'center', spaceAfterPt: 12 }, body(), body(), body()]);
+    expect(findings('paragraph-spacing', m)).toEqual([]);
+  });
+});
+
 describe('chapter numbers', () => {
   it.each([
     ['Chapter 12', 12, 'digits'], ['Chapter Twelve', 12, 'words'], ['CHAPTER TWENTY-ONE', 21, 'words'],
@@ -122,6 +152,13 @@ describe('paragraph spacing', () => {
     const f = findings('paragraph-spacing', ms([body(), body(), { ...body(), spaceAfterPt: 12 }, body()]));
     expect(f.map((x) => x.paragraph)).toEqual([2]);
     expect(f[0]!.fix).toEqual({ type: 'paragraph', props: { spaceAfterPt: 0 } });
+    expect(f[0]!.message).toBe('This paragraph has 12 pt of space after it, where most paragraphs have none.');
+  });
+
+  it('says “no space” rather than 0 pt', () => {
+    const spaced = { ...body(), spaceAfterPt: 12 };
+    const f = findings('paragraph-spacing', ms([spaced, spaced, body(), spaced]));
+    expect(f[0]!.message).toBe('This paragraph has no space after it, where most paragraphs have 12 pt.');
   });
 
   it('only compares space after when space before was lost', () => {
