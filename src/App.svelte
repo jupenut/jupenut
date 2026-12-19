@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import type { Manuscript } from './engine/model';
   import { initPreferences, prefsState } from './lib/prefs-state.svelte';
   import PasteArea from './ui/PasteArea.svelte';
@@ -44,6 +44,7 @@
         restored = saved.scan ? { scan: saved.scan, statuses: saved.statuses } : null;
         wordFile = saved.wordFile;
         manuscript = saved.manuscript;
+        opened++;
       }
     } finally {
       resuming = false;
@@ -55,6 +56,16 @@
     if (!confirm('Start fresh? The saved text and its review progress are deleted from this device.')) return;
     await clearRecovery();
     recovery = null;
+  }
+
+  // Counts each new text opened, so Check text starts afresh for it.
+  let opened = $state(0);
+  function open(m: Manuscript, file: WordFile | null): void {
+    restored = null;
+    recovery = null;
+    manuscript = m;
+    wordFile = file;
+    opened++;
   }
 
   function clearText(): void {
@@ -71,9 +82,14 @@
     });
     // #contact opens About at its contact section.
     const toContact = () => requestAnimationFrame(() => document.getElementById('contact')?.scrollIntoView());
+    // Returning to Check text puts you back where you were on it.
+    let checkScroll = 0;
     const onHash = () => {
+      const was = screen;
+      if (was === 'check') checkScroll = window.scrollY;
       screen = screenFromHash();
       if (location.hash === '#contact') toContact();
+      else if (screen === 'check' && was !== 'check') tick().then(() => window.scrollTo(0, checkScroll));
       else window.scrollTo(0, 0);
     };
     if (location.hash === '#contact') toContact();
@@ -107,22 +123,27 @@
     <InstallGuide />
   {/if}
 
-  {#if screen === 'check'}
+  <!-- Check text stays alive while another page is open, so its results and
+       decisions are still there on returning. A new text starts it afresh. -->
+  <div hidden={screen !== 'check'}>
     {#if manuscript}
-      <ManuscriptView bind:manuscript {wordFile} {restored} onclear={clearText} />
+      {#key opened}
+        <ManuscriptView bind:manuscript {wordFile} {restored} onclear={clearText} />
+      {/key}
     {:else}
       {#if recovery}
         <RecoveryPrompt meta={recovery} busy={resuming} onresume={resume} ondiscard={discard} />
       {/if}
-      <PasteArea onimported={(m, file) => { restored = null; recovery = null; manuscript = m; wordFile = file ?? null; }} />
+      <PasteArea onimported={(m, file) => open(m, file ?? null)} />
     {/if}
-  {:else if screen === 'settings'}
+  </div>
+  {#if screen === 'settings'}
     <Settings />
   {:else if screen === 'try'}
-    <TryIt onimported={(m) => { restored = null; recovery = null; manuscript = m; wordFile = null; }} />
+    <TryIt onimported={(m) => open(m, null)} />
   {:else if screen === 'whats-new'}
     <WhatsNew />
-  {:else}
+  {:else if screen === 'about'}
     <About />
   {/if}
 </main>
