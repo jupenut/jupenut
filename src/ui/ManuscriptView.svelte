@@ -413,7 +413,7 @@
     color-scheme: light;
   }
   .tap { border-radius: 4px; cursor: text; display: flow-root; }
-  .tap:hover { background: rgba(31, 111, 92, 0.06); }
+  .tap:hover { background: rgba(67, 56, 202, 0.07); }
   .editor { margin: 8px 0; }
   textarea {
     width: 100%;
