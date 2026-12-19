@@ -21,8 +21,8 @@ export const RELEASES: Release[] = [
       'The tool is now called Curly Quotes and lives at curlyquotes.uk. The old address forwards here automatically.',
       'A new icon, and colours to match it, in light and dark mode.',
       'Help installing it as an app on Android, Windows, Mac and Chromebook, not just iPhone and iPad.',
-      'A contact address on the About page for problems and ideas: contact@curlyquotes.uk.',
-      'This What’s new page.',
+      'A contact address for problems and ideas, contact@curlyquotes.uk, with a button to copy it.',
+      'This What’s new page, and a footer on every page linking here and to Contact us.',
     ],
   },
   {
