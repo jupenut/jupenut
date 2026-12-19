@@ -35,6 +35,7 @@
 
 <section class="card" aria-labelledby="how-heading">
   <h2 id="how-heading">How to use it</h2>
+  <p>Want to see it work first? You can <a href="#try">test the tool here</a> with passages from classic novels.</p>
   <h3>With a Word file (best for a whole manuscript)</h3>
   <ol>
     <li>From Google Docs, use File &gt; Download &gt; Microsoft Word (.docx). From Pages, export it as a Word file.</li>
@@ -94,6 +95,7 @@
 
 <section class="card" aria-labelledby="credits-heading">
   <h2 id="credits-heading">Credits</h2>
+  <p>The Try it passages are from public domain books, via <a href="https://www.gutenberg.org/">Project Gutenberg</a>, with formatting mistakes added on purpose.</p>
   <p>The British and American spelling pairs come from the English Speller Database by Kevin Atkinson (<a href="https://github.com/en-wl/wordlist">github.com/en-wl/wordlist</a>).</p>
   <p class="note">Copyright 2000-2026 by Kevin Atkinson. Permission to use, copy, modify, distribute, and sell any part of the English Speller Database (ESDB, previously known as SCOWLv2), or word lists created from it, is hereby granted without fee, provided that the above copyright notice appears in all copies and that both the above copyright notice and this notice appear in supporting documentation. Kevin Atkinson makes no representations about the suitability of this database for any purpose. It is provided "as is" without express or implied warranty.</p>
 </section>

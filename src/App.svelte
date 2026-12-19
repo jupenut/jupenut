@@ -10,6 +10,7 @@
   import InstallGuide from './ui/InstallGuide.svelte';
   import WhatsNew from './ui/WhatsNew.svelte';
   import Footer from './ui/Footer.svelte';
+  import TryIt from './ui/TryIt.svelte';
   import UpdatePrompt from './ui/UpdatePrompt.svelte';
   import PreviewBanner from './ui/PreviewBanner.svelte';
   import RecoveryPrompt from './ui/RecoveryPrompt.svelte';
@@ -17,11 +18,11 @@
   import type { ScanResult } from './engine/scan';
   import type { Entry, Status } from './engine/session';
 
-  type Screen = 'check' | 'settings' | 'about' | 'whats-new';
+  type Screen = 'check' | 'try' | 'settings' | 'about' | 'whats-new';
   const screenFromHash = (): Screen => {
     const hash = location.hash.replace('#', '');
     if (hash === 'contact') return 'about';
-    return hash === 'settings' || hash === 'about' || hash === 'whats-new' ? hash : 'check';
+    return hash === 'try' || hash === 'settings' || hash === 'about' || hash === 'whats-new' ? hash : 'check';
   };
 
   let screen: Screen = $state(screenFromHash());
@@ -82,6 +83,7 @@
 
   const tabs: Array<{ id: Screen; label: string }> = [
     { id: 'check', label: 'Check text' },
+    { id: 'try', label: 'Try it' },
     { id: 'settings', label: 'Settings' },
     { id: 'about', label: 'About' },
   ];
@@ -93,7 +95,7 @@
     <a class="brand" href="#check">Curly Quotes</a>
     <nav aria-label="Main">
       {#each tabs as tab (tab.id)}
-        <a href={`#${tab.id}`} aria-current={screen === tab.id || (screen === 'whats-new' && tab.id === 'about') ? 'page' : undefined}>{tab.label}</a>
+        <a href={`#${tab.id}`} class:try={tab.id === 'try'} aria-current={screen === tab.id || (screen === 'whats-new' && tab.id === 'about') ? 'page' : undefined}>{tab.label}</a>
       {/each}
     </nav>
   </div>
@@ -116,6 +118,8 @@
     {/if}
   {:else if screen === 'settings'}
     <Settings />
+  {:else if screen === 'try'}
+    <TryIt onimported={(m) => { restored = null; recovery = null; manuscript = m; wordFile = null; }} />
   {:else if screen === 'whats-new'}
     <WhatsNew />
   {:else}
@@ -160,6 +164,15 @@
     align-items: center;
   }
   nav a[aria-current='page'] { background: var(--soft); color: var(--ink); }
+  nav a { white-space: nowrap; }
+  /* Four tabs on the smallest phones (about 320 pixels wide). */
+  @media (max-width: 360px) {
+    nav { gap: 2px; }
+    nav a { padding: 8px 8px; font-size: 14px; }
+  }
+  /* Try it stands out: filled in the accent colour. */
+  nav a.try { background: var(--accent); color: var(--on-accent); }
+  nav a.try[aria-current='page'] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
   main {
     max-width: 880px;
     margin: 0 auto;

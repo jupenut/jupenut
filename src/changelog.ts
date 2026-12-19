@@ -14,6 +14,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.2.0',
+    date: '19 December 2026',
+    title: 'Try it',
+    changes: [
+      'A new Try it page with passages from The Wind in the Willows, Pride and Prejudice and the whole of The Adventures of Sherlock Holmes, with formatting mistakes added on purpose. Check one straight away, copy it, or download the book as a Word file.',
+    ],
+  },
+  {
     version: '1.1.1',
     date: '19 December 2026',
     changes: [

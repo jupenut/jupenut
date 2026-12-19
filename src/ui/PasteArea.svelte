@@ -98,6 +98,7 @@
   <p class="tagline">Manuscript formatting checker</p>
   <h1 id="paste-heading">Check your writing</h1>
   <p class="lead">Open a Word file, or paste text copied from Google Docs, Word or Pages. It stays on this device: nothing is uploaded, and no AI reads it.</p>
+  <p class="try-link">No manuscript to hand? <a href="#try">Try it with a sample</a>.</p>
   <BackupWarning />
 
   <div class="card">
@@ -164,4 +165,5 @@
   .paste.busy { opacity: 0.6; }
   .or { margin-top: 20px; }
   .tagline { margin: 0 0 2px; color: var(--muted); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+  .try-link { margin: -4px 0 14px; font-weight: 600; }
 </style>
