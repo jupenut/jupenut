@@ -267,7 +267,8 @@
   }
 
   // Show in text: jump to a finding in the text below and flash the change.
-  let spot = $state.raw<{ spot: Spot; check: string; message: string } | null>(null);
+  // One or more changes in the same paragraph; spot.spot is the first, for scrolling.
+  let spot = $state.raw<{ spot: Spot; spots: Spot[]; check: string; message: string } | null>(null);
   let phase = $state<Phase>('settled');
   let flashTimer: ReturnType<typeof setTimeout> | null = null;
   let reviewScroll = 0;
@@ -276,7 +277,7 @@
 
   function flash(): void {
     if (flashTimer) clearTimeout(flashTimer);
-    if (!spot || spot.spot.kind !== 'text') return;
+    if (!spot || !spot.spots.some((s) => s.kind === 'text')) return;
     if (reduceMotion()) {
       phase = 'both';
       return;
@@ -295,14 +296,20 @@
     next();
   }
 
-  async function showInText(id: string): Promise<void> {
+  /** One change, or several in the same paragraph (from Before and after), flashed together. */
+  async function showInText(ids: string | string[]): Promise<void> {
     if (!session) return;
-    const found = spotFor(session, (p) => paragraphText(manuscript.paragraphs[p]!), id);
-    const entry = session.entries.find((e) => e.finding.id === id);
+    const list = typeof ids === 'string' ? [ids] : ids;
+    const text = (p: number) => paragraphText(manuscript.paragraphs[p]!);
+    const spots = list.map((id) => spotFor(session!, text, id)).filter((s): s is Spot => s !== null);
+    const entry = session.entries.find((e) => e.finding.id === list[0]);
+    const found = spots[0];
     if (!found || !entry) return;
     reviewScroll = window.scrollY;
     editing = null;
-    spot = { spot: found, check: CHECKS.find((c) => c.id === entry.finding.check)?.name ?? '', message: entry.finding.message };
+    spot = spots.length > 1
+      ? { spot: found, spots: spots.filter((s) => s.paragraph === found.paragraph), check: `${spots.length} corrections`, message: 'in this paragraph, shown together.' }
+      : { spot: found, spots, check: CHECKS.find((c) => c.id === entry.finding.check)?.name ?? '', message: entry.finding.message };
     page = Math.min(pages - 1, Math.max(0, Math.floor(Math.min(found.paragraph, shown.paragraphs.length - 1) / PAGE_SIZE)));
     await tick();
     // Centre the flashing characters themselves, not the whole paragraph, which may be long.
@@ -432,7 +439,7 @@
         </div>
       {:else if scan || wordFile}
         {#if spot?.spot.kind === 'removed' && spot.spot.paragraph === paragraph.id}<p id="removed-mark" class="removed-mark">(blank line removed here)</p>{/if}
-        <ParagraphView {paragraph} showSizes={shown.reliable.fontSize} anchor={`para-${paragraph.id}`} spot={spot && spot.spot.kind !== 'removed' && spot.spot.paragraph === paragraph.id ? spot.spot : null} {phase} />
+        <ParagraphView {paragraph} showSizes={shown.reliable.fontSize} anchor={`para-${paragraph.id}`} spots={spot && spot.spot.kind !== 'removed' && spot.spot.paragraph === paragraph.id ? spot.spots.filter((s) => s.kind !== 'removed') : []} {phase} />
       {:else}
         <div
           class="tap"
@@ -451,10 +458,10 @@
 
   {#if spot}
     <div class="spot-bar" role="status">
-      <p><strong>{spot.check}:</strong> {spot.message}</p>
+      <p>{#if spot.spots.length > 1}<strong>{spot.check}</strong> {spot.message}{:else}<strong>{spot.check}:</strong> {spot.message}{/if}</p>
       <div class="row">
         <button type="button" onclick={() => closeSpot(true)}>Back to review</button>
-        {#if spot.spot.kind === 'text' && phase !== 'both'}<button type="button" class="secondary" onclick={flash}>Replay</button>{/if}
+        {#if spot.spots.some((s) => s.kind === 'text') && phase !== 'both'}<button type="button" class="secondary" onclick={flash}>Replay</button>{/if}
         <button type="button" class="secondary" aria-label="Close" onclick={() => closeSpot(false)}>✕</button>
       </div>
     </div>

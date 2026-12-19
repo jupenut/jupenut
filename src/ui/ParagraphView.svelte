@@ -3,39 +3,48 @@
   import { visible } from '../engine/present';
   import type { Phase, Spot } from '../engine/spot';
 
-  let { paragraph, showSizes, anchor, spot = null, phase = 'settled' }: { paragraph: Paragraph; showSizes: boolean; anchor?: string; spot?: Spot | null; phase?: Phase } = $props();
+  let { paragraph, showSizes, anchor, spots = [], phase = 'settled' }: { paragraph: Paragraph; showSizes: boolean; anchor?: string; spots?: Spot[]; phase?: Phase } = $props();
 
-  type Piece = { text: string; run: Run } | { flash: true; run: Run | null };
+  type Piece = { text: string; run: Run } | { flash: Spot; run: Run | null };
 
-  /** The runs, with the spot's characters taken out and a single flash piece put in their place. */
+  // Character changes to flash, in order. Layout changes only light the paragraph.
+  const ranges = $derived(spots.filter((s) => s.kind === 'text').sort((a, b) => a.start - b.start || a.end - b.end));
+
+  /** The runs, with each spot's characters taken out and a flash piece put in their place. */
   const pieces = $derived.by((): Piece[] => {
-    if (!spot || spot.kind !== 'text') return paragraph.runs.map((run) => ({ text: run.text, run }));
+    if (!ranges.length) return paragraph.runs.map((run) => ({ text: run.text, run }));
     const out: Piece[] = [];
-    let at = 0;
-    let placed = false;
-    for (const run of paragraph.runs) {
-      const from = at;
-      const to = at + run.text.length;
-      at = to;
-      if (placed || spot.start > to || spot.end < from || (spot.start === to && spot.end > spot.start)) {
-        // Wholly outside, apart from the bit of a range that spills into this run.
-        const keepFrom = placed && spot.end > from ? Math.min(run.text.length, spot.end - from) : 0;
-        if (keepFrom < run.text.length) out.push({ text: run.text.slice(keepFrom), run });
-        continue;
+    const runs = paragraph.runs;
+    let base = 0;
+    let next = 0;
+    let skipTo = -1; // characters up to here belong to a flash already placed
+    runs.forEach((run, r) => {
+      const len = run.text.length;
+      const last = r === runs.length - 1;
+      let i = Math.min(len, Math.max(0, skipTo - base));
+      for (;;) {
+        const spot = ranges[next];
+        const at = spot ? spot.start - base : Infinity;
+        // A spot is placed in this run if it starts inside it, or at its very end
+        // when nothing is being replaced (or this is the last run).
+        const fits = spot && at >= i && (at < len || (at === len && (spot.end === spot.start || last)));
+        if (!fits) {
+          if (i < len) out.push({ text: run.text.slice(i), run });
+          break;
+        }
+        if (at > i) out.push({ text: run.text.slice(i, at), run });
+        out.push({ flash: spot, run });
+        next++;
+        skipTo = Math.max(skipTo, spot.end);
+        i = Math.min(len, Math.max(at, skipTo - base));
       }
-      const cut = Math.max(0, spot.start - from);
-      if (cut) out.push({ text: run.text.slice(0, cut), run });
-      out.push({ flash: true, run });
-      placed = true;
-      const resume = Math.min(run.text.length, spot.end - from);
-      if (resume < run.text.length) out.push({ text: run.text.slice(resume), run });
-    }
-    if (!placed) out.push({ flash: true, run: null });
+      base += len;
+    });
+    for (; next < ranges.length; next++) out.push({ flash: ranges[next]!, run: null });
     return out;
   });
 
-  const shownBefore = $derived(spot ? visible(spot.before) || '‸' : '');
-  const shownAfter = $derived(spot ? visible(spot.after) || '‸' : '');
+  const shown = (text: string) => visible(text) || '‸';
 
   const paragraphStyle = $derived(
     [
@@ -67,7 +76,7 @@
   <hr class="rule" />
 {:else}
   <!-- Written on one line on purpose: the text keeps its spaces exactly (so the checks' spacing shows), and any gap here would show as a space. -->
-  <p id={anchor} class="para" class:lit={Boolean(spot)} class:blank={!paragraph.runs.length} class:heading={paragraph.kind === 'heading'} class:note={paragraph.part === 'footnote' || paragraph.part === 'endnote'} style={paragraphStyle}>{#if paragraph.part === 'footnote' || paragraph.part === 'endnote'}<span class="note-label">{paragraph.part === 'footnote' ? 'Footnote' : 'Endnote'} {paragraph.noteNumber ?? ''}:</span>{/if}{#if paragraph.runs.length || (spot && spot.kind === 'text')}{#each pieces as piece, i (i)}{#if 'flash' in piece}<span class="flash" style={piece.run ? runStyle(piece.run) : ''}>{#if phase === 'both'}<del>{shownBefore}</del><ins>{shownAfter}</ins>{:else if phase === 'before'}<span class="old">{shownBefore}</span>{:else if phase === 'after'}<span class="new">{shownAfter}</span>{:else if spot?.applied}<span class="new settled">{spot.after || '‸'}</span>{:else}<span class="old settled">{spot?.before || '‸'}</span>{/if}</span>{:else}<span style={runStyle(piece.run)} class:link={Boolean(piece.run.link)}>{piece.text}</span>{/if}{/each}{:else}<span class="blank-mark">(blank line)</span>{/if}</p>
+  <p id={anchor} class="para" class:lit={spots.length > 0} class:blank={!paragraph.runs.length} class:heading={paragraph.kind === 'heading'} class:note={paragraph.part === 'footnote' || paragraph.part === 'endnote'} style={paragraphStyle}>{#if paragraph.part === 'footnote' || paragraph.part === 'endnote'}<span class="note-label">{paragraph.part === 'footnote' ? 'Footnote' : 'Endnote'} {paragraph.noteNumber ?? ''}:</span>{/if}{#if paragraph.runs.length || ranges.length}{#each pieces as piece, i (i)}{#if 'flash' in piece}{@const f = piece.flash}<span class="flash" style={piece.run ? runStyle(piece.run) : ''}>{#if phase === 'both'}<del>{shown(f.before)}</del><ins>{shown(f.after)}</ins>{:else if phase === 'before'}<span class="old">{shown(f.before)}</span>{:else if phase === 'after'}<span class="new">{shown(f.after)}</span>{:else if f.applied}<span class="new settled">{f.after || '‸'}</span>{:else}<span class="old settled">{f.before || '‸'}</span>{/if}</span>{:else}<span style={runStyle(piece.run)} class:link={Boolean(piece.run.link)}>{piece.text}</span>{/if}{/each}{:else}<span class="blank-mark">(blank line)</span>{/if}</p>
 {/if}
 
 <style>
