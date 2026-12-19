@@ -1,0 +1,43 @@
+// What's new, written for authors. Shown on the What's new page (from About).
+//
+// When a change people would notice is merged, add it to the top: a new
+// release when the version number in package.json goes up (middle number for
+// new features, last number for fixes), or a line in the newest release.
+// Keep it plain and short; technical detail belongs in the pull request.
+
+export interface Release {
+  version: string;
+  date: string;
+  title?: string;
+  changes: string[];
+}
+
+export const RELEASES: Release[] = [
+  {
+    version: '1.1.0',
+    date: '19 December 2026',
+    title: 'A new name and a new home',
+    changes: [
+      'The tool is now called Curly Quotes and lives at curlyquotes.uk. The old address forwards here automatically.',
+      'A new icon, and colours to match it, in light and dark mode.',
+      'Help installing it as an app on Android, Windows, Mac and Chromebook, not just iPhone and iPad.',
+      'A contact address on the About page for problems and ideas: contact@curlyquotes.uk.',
+      'This What’s new page.',
+    ],
+  },
+  {
+    version: '1.0.0',
+    date: '18 December 2026',
+    title: 'First release',
+    changes: [
+      'Checks a manuscript for 23 kinds of formatting problem: quotes and apostrophes, dashes, ellipses, stray spaces, indents, paragraph spacing, fonts, chapter headings, scene breaks and more.',
+      'Open a Word file and get back a corrected copy with everything else exactly as it was, or paste text from Google Docs, Word or Pages and copy it back with its formatting.',
+      'Certain fixes are made for you; anything that might be deliberate is asked about, with Accept, Ignore, Ignore all like this and Always ignore. Every change can be undone.',
+      'See every change in a list or side by side, and save a report.',
+      'Handles whole novels of 200,000 words and more, and offers to carry on where you left off if you close it part way through.',
+      'Optional British or American spelling check, which flags spellings from the other variety for you to review.',
+      'Your house style (dialogue quotes, dashes, ellipses, scene break marker and spelling) is remembered, and can be exported to another device.',
+      'Everything happens on your device. Nothing is uploaded, no AI reads your writing, and it works offline.',
+    ],
+  },
+];

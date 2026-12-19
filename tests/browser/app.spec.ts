@@ -204,3 +204,13 @@ test('paragraphs in the preview start exactly where their text starts, with no s
   // Compared exactly (no whitespace tidying), retrying until the paragraphs are drawn.
   await expect.poll(() => page.locator('.sheet .para').allTextContents()).toEqual(['First paragraph.', '(blank line)', 'Second.']);
 });
+
+test('About links to What’s new, which lists the current version', async ({ page }) => {
+  await page.goto('http://localhost:4173/#about');
+  await page.getByRole('link', { name: 'What’s new' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'What’s new' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Version 1\.1\.0/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'About', exact: true })).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('link', { name: '← About' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'About' })).toBeVisible();
+});

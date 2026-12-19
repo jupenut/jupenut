@@ -8,6 +8,7 @@
   import Settings from './ui/Settings.svelte';
   import About from './ui/About.svelte';
   import InstallGuide from './ui/InstallGuide.svelte';
+  import WhatsNew from './ui/WhatsNew.svelte';
   import UpdatePrompt from './ui/UpdatePrompt.svelte';
   import PreviewBanner from './ui/PreviewBanner.svelte';
   import RecoveryPrompt from './ui/RecoveryPrompt.svelte';
@@ -15,10 +16,10 @@
   import type { ScanResult } from './engine/scan';
   import type { Entry, Status } from './engine/session';
 
-  type Screen = 'check' | 'settings' | 'about';
+  type Screen = 'check' | 'settings' | 'about' | 'whats-new';
   const screenFromHash = (): Screen => {
     const hash = location.hash.replace('#', '');
-    return hash === 'settings' || hash === 'about' ? hash : 'check';
+    return hash === 'settings' || hash === 'about' || hash === 'whats-new' ? hash : 'check';
   };
 
   let screen: Screen = $state(screenFromHash());
@@ -86,7 +87,7 @@
     <a class="brand" href="#check">Curly Quotes</a>
     <nav aria-label="Main">
       {#each tabs as tab (tab.id)}
-        <a href={`#${tab.id}`} aria-current={screen === tab.id ? 'page' : undefined}>{tab.label}</a>
+        <a href={`#${tab.id}`} aria-current={screen === tab.id || (screen === 'whats-new' && tab.id === 'about') ? 'page' : undefined}>{tab.label}</a>
       {/each}
     </nav>
   </div>
@@ -109,6 +110,8 @@
     {/if}
   {:else if screen === 'settings'}
     <Settings />
+  {:else if screen === 'whats-new'}
+    <WhatsNew />
   {:else}
     <About />
   {/if}

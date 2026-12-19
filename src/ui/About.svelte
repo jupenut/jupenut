@@ -74,6 +74,7 @@
 <section class="card" aria-labelledby="version-heading">
   <h2 id="version-heading">Version</h2>
   <p class="note">Version {version}, updated {updated}.</p>
+  <a class="button secondary" href="#whats-new">What’s new</a>
 </section>
 
 <section class="card" aria-labelledby="credits-heading">
