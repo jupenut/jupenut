@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>Manuscript tool: test pages</title>
+<link rel="stylesheet" href="shared/style.css">
+</head>
+<body>
+<main>
+  <h1>Test pages</h1>
+  <p class="lead">Two experiments that answer the biggest questions before the real app is built. Everything runs on this device; nothing you paste or open is sent anywhere.</p>
+
+  <div class="card">
+    <h2>1. Clipboard probe</h2>
+    <p>Shows exactly what Pages, Google Docs, Word and other apps put on the clipboard when you copy, and what survives when this page copies formatted text back out.</p>
+    <a class="button" href="probe/">Open the clipboard probe</a>
+  </div>
+
+  <div class="card">
+    <h2>2. DOCX round trip</h2>
+    <p>Opens a Word file, corrects straight apostrophes inside words (don't becomes don’t), saves a new copy and proves nothing else changed. Includes a generated 200,000-word test manuscript to time it on this device.</p>
+    <a class="button" href="spike/">Open the DOCX round trip</a>
+  </div>
+
+  <p class="note">These Stage 0 pages stay available for capturing new clipboard samples and timing DOCX files. <a href="../">Back to the app</a>.</p>
+</main>
+</body>
+</html>
