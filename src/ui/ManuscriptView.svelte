@@ -14,6 +14,8 @@
   import type { Preferences } from '../engine/prefs';
   import ParagraphView from './ParagraphView.svelte';
   import Review from './Review.svelte';
+  import { spotFor, type Phase, type Spot } from '../engine/spot';
+  import { CHECKS } from '../engine/prefs';
   import { activeCorrections, createSession, restoreSession, seedCorrected, updateCorrected, type CorrectedState, type Entry, type Session, type Status } from '../engine/session';
   import { forgetScan, saveDecisions, saveManuscript } from '../lib/recovery';
 
@@ -264,6 +266,67 @@
     editing = null;
   }
 
+  // Show in text: jump to a finding in the text below and flash the change.
+  // One or more changes in the same paragraph; spot.spot is the first, for scrolling.
+  let spot = $state.raw<{ spot: Spot; spots: Spot[]; check: string; message: string } | null>(null);
+  let phase = $state<Phase>('settled');
+  let flashTimer: ReturnType<typeof setTimeout> | null = null;
+  let reviewScroll = 0;
+  const FLASHES = 6; // three times each way, about a second apiece
+  const reduceMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function flash(): void {
+    if (flashTimer) clearTimeout(flashTimer);
+    if (!spot || !spot.spots.some((s) => s.kind === 'text')) return;
+    if (reduceMotion()) {
+      phase = 'both';
+      return;
+    }
+    let step = 0;
+    const next = () => {
+      if (step >= FLASHES) {
+        phase = 'settled';
+        flashTimer = null;
+        return;
+      }
+      phase = step % 2 === 0 ? 'before' : 'after';
+      step++;
+      flashTimer = setTimeout(next, 950);
+    };
+    next();
+  }
+
+  /** One change, or several in the same paragraph (from Before and after), flashed together. */
+  async function showInText(ids: string | string[]): Promise<void> {
+    if (!session) return;
+    const list = typeof ids === 'string' ? [ids] : ids;
+    const text = (p: number) => paragraphText(manuscript.paragraphs[p]!);
+    const spots = list.map((id) => spotFor(session!, text, id)).filter((s): s is Spot => s !== null);
+    const entry = session.entries.find((e) => e.finding.id === list[0]);
+    const found = spots[0];
+    if (!found || !entry) return;
+    reviewScroll = window.scrollY;
+    editing = null;
+    spot = spots.length > 1
+      ? { spot: found, spots: spots.filter((s) => s.paragraph === found.paragraph), check: `${spots.length} corrections`, message: 'in this paragraph, shown together.' }
+      : { spot: found, spots, check: CHECKS.find((c) => c.id === entry.finding.check)?.name ?? '', message: entry.finding.message };
+    page = Math.min(pages - 1, Math.max(0, Math.floor(Math.min(found.paragraph, shown.paragraphs.length - 1) / PAGE_SIZE)));
+    await tick();
+    // Centre the flashing characters themselves, not the whole paragraph, which may be long.
+    const target = found.kind === 'removed'
+      ? document.getElementById('removed-mark')
+      : document.querySelector(`#para-${found.paragraph} .flash`) ?? document.getElementById(`para-${found.paragraph}`);
+    target?.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' });
+    flash();
+  }
+
+  function closeSpot(back: boolean): void {
+    if (flashTimer) clearTimeout(flashTimer);
+    flashTimer = null;
+    spot = null;
+    if (back) window.scrollTo({ top: reviewScroll, behavior: reduceMotion() ? 'auto' : 'smooth' });
+  }
+
   function goTo(p: number): void {
     page = Math.min(pages - 1, Math.max(0, p));
     editing = null;
@@ -351,7 +414,7 @@
   </div>
 
   {#if scan && session}
-    <Review original={manuscript} result={scan} {session} onchange={(s) => (session = s)} />
+    <Review original={manuscript} result={scan} {session} onchange={(s) => { closeSpot(false); session = s; }} onshow={showInText} />
   {/if}
 
   <div id="manuscript-top"></div>
@@ -375,7 +438,8 @@
           </div>
         </div>
       {:else if scan || wordFile}
-        <ParagraphView {paragraph} showSizes={shown.reliable.fontSize} />
+        {#if spot?.spot.kind === 'removed' && spot.spot.paragraph === paragraph.id}<p id="removed-mark" class="removed-mark">(blank line removed here)</p>{/if}
+        <ParagraphView {paragraph} showSizes={shown.reliable.fontSize} anchor={`para-${paragraph.id}`} spots={spot && spot.spot.kind !== 'removed' && spot.spot.paragraph === paragraph.id ? spot.spots.filter((s) => s.kind !== 'removed') : []} {phase} />
       {:else}
         <div
           class="tap"
@@ -389,7 +453,19 @@
         </div>
       {/if}
     {/each}
+    {#if spot?.spot.kind === 'removed' && spot.spot.paragraph >= shown.paragraphs.length && page === pages - 1}<p id="removed-mark" class="removed-mark">(blank line removed here)</p>{/if}
   </div>
+
+  {#if spot}
+    <div class="spot-bar" role="status">
+      <p>{#if spot.spots.length > 1}<strong>{spot.check}</strong> {spot.message}{:else}<strong>{spot.check}:</strong> {spot.message}{/if}</p>
+      <div class="row">
+        <button type="button" onclick={() => closeSpot(true)}>Back to review</button>
+        {#if spot.spots.some((s) => s.kind === 'text') && phase !== 'both'}<button type="button" class="secondary" onclick={flash}>Replay</button>{/if}
+        <button type="button" class="secondary" aria-label="Close" onclick={() => closeSpot(false)}>✕</button>
+      </div>
+    </div>
+  {/if}
 
   {#if pages > 1}
     <nav class="pager" aria-label="Pages of paragraphs, bottom">
@@ -401,6 +477,14 @@
 </section>
 
 <style>
+  .spot-bar {
+    position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 30;
+    max-width: 640px; margin: 0 auto; padding: 10px 12px; border-radius: 14px;
+    background: var(--card); border: 2px solid var(--accent); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+  }
+  .spot-bar p { margin: 0 0 8px; font-size: 15px; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .spot-bar .row { margin: 0; }
+  .removed-mark { margin: 6px 0; padding: 4px 8px; border: 2px dashed var(--accent); border-radius: 6px; color: var(--muted); font: italic 13px -apple-system, system-ui, sans-serif; text-align: center; }
   .actions .row { margin-top: 0; }
   .sheet {
     background: var(--page);

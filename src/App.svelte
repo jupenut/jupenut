@@ -170,9 +170,9 @@
     nav { gap: 2px; }
     nav a { padding: 8px 8px; font-size: 14px; }
   }
-  /* Try it stands out: filled in the accent colour. */
-  nav a.try { background: var(--accent); color: var(--on-accent); }
-  nav a.try[aria-current='page'] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+  /* Try it stands out with an outline; when it's the page you're on, it gets the same pale background as any other tab. */
+  nav a.try { box-shadow: inset 0 0 0 2px var(--accent); color: var(--accent); font-weight: 600; }
+  nav a.try[aria-current='page'] { background: var(--soft); color: var(--ink); }
   main {
     max-width: 880px;
     margin: 0 auto;
