@@ -97,3 +97,6 @@ select, input[type="text"] { padding: 0 12px; border: 1px solid var(--line); bac
 .copy-holder { height: auto; opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Leave room for the sticky header when jumping to a section. */
+[id] { scroll-margin-top: 140px; }

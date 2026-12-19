@@ -207,10 +207,22 @@ test('paragraphs in the preview start exactly where their text starts, with no s
 
 test('About links to What’s new, which lists the current version', async ({ page }) => {
   await page.goto('http://localhost:4173/#about');
-  await page.getByRole('link', { name: 'What’s new' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'What’s new' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'What’s new' })).toBeVisible();
   await expect(page.getByRole('heading', { name: /^Version 1\.1\.0/ })).toBeVisible();
   await expect(page.getByRole('link', { name: 'About', exact: true })).toHaveAttribute('aria-current', 'page');
   await page.getByRole('link', { name: '← About' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'About' })).toBeVisible();
+});
+
+test('the footer is on every page and Contact us opens the contact section', async ({ page }) => {
+  for (const hash of ['', '#settings', '#about', '#whats-new']) {
+    await page.goto(`http://localhost:4173/${hash}`);
+    await expect(page.getByRole('contentinfo')).toContainText('© 2026 Curly Quotes · Free to use · Version 1.1.0');
+  }
+  await page.goto('http://localhost:4173/');
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Contact us' }).click();
+  await expect(page.getByRole('heading', { name: 'Contact and feature requests' })).toBeInViewport();
+  await page.getByRole('contentinfo').getByRole('link', { name: 'What’s new' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'What’s new' })).toBeVisible();
 });

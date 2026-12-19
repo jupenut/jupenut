@@ -9,6 +9,7 @@
   import About from './ui/About.svelte';
   import InstallGuide from './ui/InstallGuide.svelte';
   import WhatsNew from './ui/WhatsNew.svelte';
+  import Footer from './ui/Footer.svelte';
   import UpdatePrompt from './ui/UpdatePrompt.svelte';
   import PreviewBanner from './ui/PreviewBanner.svelte';
   import RecoveryPrompt from './ui/RecoveryPrompt.svelte';
@@ -19,6 +20,7 @@
   type Screen = 'check' | 'settings' | 'about' | 'whats-new';
   const screenFromHash = (): Screen => {
     const hash = location.hash.replace('#', '');
+    if (hash === 'contact') return 'about';
     return hash === 'settings' || hash === 'about' || hash === 'whats-new' ? hash : 'check';
   };
 
@@ -66,10 +68,14 @@
     findRecovery().then((meta) => {
       if (!manuscript) recovery = meta;
     });
+    // #contact opens About at its contact section.
+    const toContact = () => requestAnimationFrame(() => document.getElementById('contact')?.scrollIntoView());
     const onHash = () => {
       screen = screenFromHash();
-      window.scrollTo(0, 0);
+      if (location.hash === '#contact') toContact();
+      else window.scrollTo(0, 0);
     };
+    if (location.hash === '#contact') toContact();
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   });
@@ -116,6 +122,8 @@
     <About />
   {/if}
 </main>
+
+<Footer />
 
 <style>
   .top {
