@@ -88,7 +88,7 @@ function planText(
       if (s.kind === 'tab') tabs.push(s);
       else edits.push([s, { ...portion(s), text: n === 0 ? replacement : '' }]);
     });
-    if (replacement && touched[0]?.kind === 'tab') return 'It would put new text where a tab is.';
+    if (replacement && touched[0]?.kind === 'tab') return 'It would put new characters where a tab is.';
   }
   return { edits, tabs };
 }

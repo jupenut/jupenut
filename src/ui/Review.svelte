@@ -9,7 +9,7 @@
   } from '../engine/session';
   import { prefsState } from '../lib/prefs-state.svelte';
 
-  let { original, result, session, onchange }: { original: Manuscript; result: ScanResult; session: Session; onchange: (s: Session) => void } = $props();
+  let { original, result, session, onchange, onshow }: { original: Manuscript; result: ScanResult; session: Session; onchange: (s: Session) => void; onshow?: (id: string) => void } = $props();
 
   type Tab = 'review' | 'history' | 'compare';
   let tab: Tab = $state('review');
@@ -170,6 +170,7 @@
         </div>
         <div class="row nav">
           <button type="button" class="secondary" onclick={() => go(-1)} disabled={cursor === 0}>Previous</button>
+          {#if onshow}<button type="button" class="secondary" onclick={() => onshow(current.finding.id)}>Show in text</button>{/if}
           <button type="button" class="secondary" onclick={() => go(1)} disabled={cursor >= waiting.length - 1}>Next</button>
         </div>
       </div>
@@ -198,6 +199,7 @@
                 {#if e.status === 'pending'}<button type="button" class="link" onclick={() => jumpTo(e.finding.id)}>Review this</button>{/if}
                 {#if isActive(e)}<button type="button" class="link" onclick={() => act(undo(session, e.finding.id), 'Undone.')}>Undo</button>{/if}
                 {#if e.status === 'undone'}<button type="button" class="link" onclick={() => act(redo(session, original, e.finding.id), 'Redone.')}>Redo</button>{/if}
+                {#if onshow}<button type="button" class="link" onclick={() => onshow(e.finding.id)}>Show in text</button>{/if}
               </div>
             </li>
           {/each}
@@ -225,6 +227,7 @@
               {:else}
                 <button type="button" class="link" onclick={() => act(redo(session, original, e.finding.id), 'Redone.')}>Redo</button>
               {/if}
+              {#if onshow}<button type="button" class="link" onclick={() => onshow(e.finding.id)}>Show in text</button>{/if}
             </div>
           </li>
         {/each}
@@ -235,11 +238,11 @@
     {/if}
   {:else}
     {#if changed.length}
-      <p class="note">{fmt(changed.length)} {changed.length === 1 ? 'paragraph changes' : 'paragraphs change'}. Removed text is struck through; new text is highlighted.</p>
+      <p class="note">{fmt(changed.length)} {changed.length === 1 ? 'paragraph changes' : 'paragraphs change'}. Removed characters are struck through; added characters are highlighted.</p>
       {#each changed.slice(0, compareLimit) as [paragraph, entries] (paragraph)}
         {@const p = pieces(paragraph, entries)}
         <article class="compare">
-          <div class="where">{describeLocation(locations[paragraph])}</div>
+          <div class="where">{describeLocation(locations[paragraph])}{#if onshow} · <button type="button" class="link inline" onclick={() => onshow(entries[0]!.finding.id)}>Show in text</button>{/if}</div>
           <div class="pair">
             <div class="side"><div class="label">Before</div><p lang="en">{#each p.before as [t, mark], i (i)}{#if mark}<del>{t}</del>{:else}{t}{/if}{/each}</p></div>
             <div class="side"><div class="label">After</div><p lang="en">{#each p.after as [t, mark], i (i)}{#if mark}<ins>{t}</ins>{:else}{t}{/if}{/each}</p></div>
@@ -294,4 +297,5 @@
   .side p { font-family: 'Times New Roman', Times, serif; font-size: 16px; margin: 2px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
   .label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
   .key { margin-top: 12px; }
+  .link.inline { min-height: 0; padding: 0; font-size: inherit; }
 </style>

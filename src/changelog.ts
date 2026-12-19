@@ -14,6 +14,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.3.0',
+    date: '19 December 2026',
+    title: 'Show in text',
+    changes: [
+      'Every correction and suggestion now has a Show in text button. It jumps to the spot in your manuscript, and the changed characters flash between old and new so you can see exactly what changed. Spaces show as dots while flashing. If your device is set to reduce motion, old and new are shown side by side instead.',
+      'Back to review takes you straight back to where you were.',
+      'The Try it tab now has an outline, so it no longer looks like the page you’re on.',
+      'Before and after now says “characters” rather than “text”, since only characters are ever changed.',
+    ],
+  },
+  {
     version: '1.2.1',
     date: '19 December 2026',
     changes: [

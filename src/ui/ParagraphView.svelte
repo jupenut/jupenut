@@ -1,7 +1,41 @@
 <script lang="ts">
   import type { Paragraph, Run } from '../engine/model';
+  import { visible } from '../engine/present';
+  import type { Phase, Spot } from '../engine/spot';
 
-  let { paragraph, showSizes }: { paragraph: Paragraph; showSizes: boolean } = $props();
+  let { paragraph, showSizes, anchor, spot = null, phase = 'settled' }: { paragraph: Paragraph; showSizes: boolean; anchor?: string; spot?: Spot | null; phase?: Phase } = $props();
+
+  type Piece = { text: string; run: Run } | { flash: true; run: Run | null };
+
+  /** The runs, with the spot's characters taken out and a single flash piece put in their place. */
+  const pieces = $derived.by((): Piece[] => {
+    if (!spot || spot.kind !== 'text') return paragraph.runs.map((run) => ({ text: run.text, run }));
+    const out: Piece[] = [];
+    let at = 0;
+    let placed = false;
+    for (const run of paragraph.runs) {
+      const from = at;
+      const to = at + run.text.length;
+      at = to;
+      if (placed || spot.start > to || spot.end < from || (spot.start === to && spot.end > spot.start)) {
+        // Wholly outside, apart from the bit of a range that spills into this run.
+        const keepFrom = placed && spot.end > from ? Math.min(run.text.length, spot.end - from) : 0;
+        if (keepFrom < run.text.length) out.push({ text: run.text.slice(keepFrom), run });
+        continue;
+      }
+      const cut = Math.max(0, spot.start - from);
+      if (cut) out.push({ text: run.text.slice(0, cut), run });
+      out.push({ flash: true, run });
+      placed = true;
+      const resume = Math.min(run.text.length, spot.end - from);
+      if (resume < run.text.length) out.push({ text: run.text.slice(resume), run });
+    }
+    if (!placed) out.push({ flash: true, run: null });
+    return out;
+  });
+
+  const shownBefore = $derived(spot ? visible(spot.before) || '‸' : '');
+  const shownAfter = $derived(spot ? visible(spot.after) || '‸' : '');
 
   const paragraphStyle = $derived(
     [
@@ -33,7 +67,7 @@
   <hr class="rule" />
 {:else}
   <!-- Written on one line on purpose: the text keeps its spaces exactly (so the checks' spacing shows), and any gap here would show as a space. -->
-  <p class="para" class:blank={!paragraph.runs.length} class:heading={paragraph.kind === 'heading'} class:note={paragraph.part === 'footnote' || paragraph.part === 'endnote'} style={paragraphStyle}>{#if paragraph.part === 'footnote' || paragraph.part === 'endnote'}<span class="note-label">{paragraph.part === 'footnote' ? 'Footnote' : 'Endnote'} {paragraph.noteNumber ?? ''}:</span>{/if}{#if paragraph.runs.length}{#each paragraph.runs as run, i (i)}<span style={runStyle(run)} class:link={Boolean(run.link)}>{run.text}</span>{/each}{:else}<span class="blank-mark">(blank line)</span>{/if}</p>
+  <p id={anchor} class="para" class:lit={Boolean(spot)} class:blank={!paragraph.runs.length} class:heading={paragraph.kind === 'heading'} class:note={paragraph.part === 'footnote' || paragraph.part === 'endnote'} style={paragraphStyle}>{#if paragraph.part === 'footnote' || paragraph.part === 'endnote'}<span class="note-label">{paragraph.part === 'footnote' ? 'Footnote' : 'Endnote'} {paragraph.noteNumber ?? ''}:</span>{/if}{#if paragraph.runs.length || (spot && spot.kind === 'text')}{#each pieces as piece, i (i)}{#if 'flash' in piece}<span class="flash" style={piece.run ? runStyle(piece.run) : ''}>{#if phase === 'both'}<del>{shownBefore}</del><ins>{shownAfter}</ins>{:else if phase === 'before'}<span class="old">{shownBefore}</span>{:else if phase === 'after'}<span class="new">{shownAfter}</span>{:else if spot?.applied}<span class="new settled">{spot.after || '‸'}</span>{:else}<span class="old settled">{spot?.before || '‸'}</span>{/if}</span>{:else}<span style={runStyle(piece.run)} class:link={Boolean(piece.run.link)}>{piece.text}</span>{/if}{/each}{:else}<span class="blank-mark">(blank line)</span>{/if}</p>
 {/if}
 
 <style>
@@ -43,5 +77,13 @@
   .link { color: #1155cc; }
   .note { font-size: 10pt; border-left: 2px solid #ccc; padding-left: 8px; }
   .note-label { font-family: -apple-system, system-ui, sans-serif; font-size: 11px; color: #777; margin-right: 4px; }
+  /* Show in text: the paragraph is lit, and the changed characters flash between old and new. */
+  .lit { background: color-mix(in srgb, var(--accent) 10%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 10%, transparent); border-radius: 2px; }
+  .flash .old { background: #f6d7d4; color: #7a1d16; outline: 2px solid #c0392b; border-radius: 2px; padding: 0 2px; }
+  .flash .new { background: #d6efe2; color: #0f5132; outline: 2px solid #1e8449; border-radius: 2px; padding: 0 2px; }
+  .flash .old.settled { background: none; color: inherit; }
+  .flash .new.settled { outline: none; }
+  .flash del { background: #f6d7d4; color: #7a1d16; padding: 0 1px; }
+  .flash ins { background: #d6efe2; color: #0f5132; text-decoration: none; padding: 0 1px; }
   .rule { border: 0; border-top: 1px solid #999; margin: 12pt 20%; }
 </style>
