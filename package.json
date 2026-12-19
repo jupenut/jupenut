@@ -1,7 +1,7 @@
 {
   "name": "manuscript-tool",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "A free manuscript formatting and quality-control tool for authors.",
   "type": "module",
   "engines": {

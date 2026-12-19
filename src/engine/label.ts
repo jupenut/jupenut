@@ -53,6 +53,31 @@ function looksLikeHeadingStyle(p: Paragraph, text: string, bodySize: number | nu
   );
 }
 
+/** "12", "XII" or "Twelve" as a whole word: Roman numerals only in capitals, so "mild" and "vivid" don't count. */
+function isNumberWord(token: string): boolean {
+  if (/^\d{1,4}$/.test(token)) return true;
+  if (/^[IVXLCDM]+$/.test(token)) {
+    const n = romanToNumber(token);
+    return n !== null && n > 0 && n <= 200;
+  }
+  return wordsToNumber(token) !== null;
+}
+
+/**
+ * A titled or labelled heading, such as "1. The Arrival", "VII. The Return",
+ * "Day 3" or "Adventure I. A Scandal in Bohemia". Only counted when styled like
+ * a heading, so a numbered list in the middle of a chapter isn't mistaken for one.
+ */
+export function isNumberedHeadingText(text: string): boolean {
+  const tokens = text.trim().split(/\s+/);
+  if (tokens.length < 2) return false;
+  // A number with its own punctuation, then a title: "1. The Arrival", "Two: Home".
+  const lead = /^(.+?)[.:)]$/.exec(tokens[0]!);
+  if (lead && isNumberWord(lead[1]!)) return true;
+  // A word, then a number: "Day 3", "Letter Four", "ADVENTURE I."
+  return /^\p{L}+$/u.test(tokens[0]!) && isNumberWord(tokens[1]!.replace(/[.:)]$/, ''));
+}
+
 /** Wording that marks a chapter heading on its own, such as "Chapter Five" or "Prologue". */
 export function isChapterHeadingText(text: string): boolean {
   const t = text.trim();
@@ -85,7 +110,7 @@ export function labelParagraphs(manuscript: Manuscript, texts = manuscript.parag
     else if (isBlank(text)) labels[i] = 'blank';
     else if (isSceneBreakText(text)) labels[i] = 'scene-break';
     else if ((p.kind === 'heading' && wordsIn(text) <= 15) || isChapterHeadingText(text)) labels[i] = 'chapter-heading';
-    else if (BARE_NUMBER.test(text.trim()) && looksLikeHeadingStyle(p, text, bodySize)) labels[i] = 'chapter-heading';
+    else if ((BARE_NUMBER.test(text.trim()) || isNumberedHeadingText(text)) && looksLikeHeadingStyle(p, text, bodySize)) labels[i] = 'chapter-heading';
   }
 
   // A short, styled line straight after a chapter heading is its subtitle.

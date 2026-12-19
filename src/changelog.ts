@@ -14,6 +14,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.2.1',
+    date: '19 December 2026',
+    changes: [
+      'Chapter headings like “1. The Arrival”, “Day 3” or “VII. The Return” are now recognised, so the space around them is no longer flagged.',
+      'Clearer spacing messages: “12 pt of space after it, where most paragraphs have none” instead of “0 pt”.',
+    ],
+  },
+  {
     version: '1.2.0',
     date: '19 December 2026',
     title: 'Try it',
