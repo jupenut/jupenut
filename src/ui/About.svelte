@@ -23,7 +23,7 @@
 <section class="card" aria-labelledby="privacy-heading">
   <h2 id="privacy-heading">Your writing stays yours</h2>
   <ul>
-    <li><strong>No AI reads your manuscript.</strong> Every check is a set of ordinary rules written in code, and runs on your own phone or computer. No AI model sees your text, here or anywhere else. The same text always gets the same result.</li>
+    <li><strong>No AI reads your manuscript.</strong> Every check is a set of ordinary rules written in code and runs on your own phone or computer. No AI model sees your text, here or anywhere else. The same text always gets the same result.</li>
     <li><strong>Nothing is used to train AI.</strong> Your text never leaves your device, so there’s nothing that could be collected, stored or used to train anything.</li>
     <li><strong>No uploading.</strong> There’s no server. Nothing exists that could receive your text.</li>
     <li>The app blocks itself from connecting anywhere except its own address, so even a faulty part couldn’t send text out.</li>
@@ -88,7 +88,7 @@
 <section class="card" aria-labelledby="version-heading">
   <h2 id="version-heading">Version</h2>
   <p class="note">Version {version}, updated {updated}.</p>
-  <p>Curly Quotes updates itself. When a new version is available, a message appears at the bottom of the screen: choose <strong>Update</strong>, or <strong>Later</strong> to finish what you’re doing first. If you’re part way through a check, it offers to carry on where you left off.</p>
+  <p>Curly Quotes updates itself. When a new version is available, a message appears at the bottom of the screen. Choose <strong>Update</strong> whenever you’re ready: if you’re part way through a check, it picks up where you left off.</p>
   <a class="button secondary" href="#whats-new">What’s new</a>
 </section>
 
