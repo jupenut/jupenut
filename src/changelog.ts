@@ -18,7 +18,7 @@ export const RELEASES: Release[] = [
     date: '20 December 2026',
     title: 'Semicolons',
     changes: [
-      'A new check, Semicolons, asks about a semicolon before which, who, because, although and similar words, where a comma is usually meant (“She left early; which annoyed him”). It only ever asks, and you can switch it off under Settings.',
+      'A new check, Semicolons, asks about a semicolon before which, who, because, although and similar words, where a comma usually belongs (“She left early; which annoyed him”). It only ever asks, and you can switch it off under Settings.',
       'Semicolons before and or but are left alone: they’re correct, and many classic novels are full of them.',
     ],
   },
