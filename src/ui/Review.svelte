@@ -2,16 +2,16 @@
   import { paragraphText, type Manuscript } from '../engine/model';
   import { CHECKS } from '../engine/prefs';
   import type { ScanResult } from '../engine/scan';
-  import { describeLocation, locate, snippet, visible } from '../engine/present';
+  import { describeLocation, locate, sentenceAround, snippet, visible } from '../engine/present';
   import {
-    accept, alike, cannotAccept, counts, ignore, ignoreAlike, isActive, queue, redo, replacementOf, undo, undoAll,
+    accept, alike, cannotAccept, counts, ignore, ignoreAlike, isActive, queue, redo, undo, undoAll,
     type Entry, type Session,
   } from '../engine/session';
   import { prefsState } from '../lib/prefs-state.svelte';
 
   let { original, result, session, onchange, onshow }: { original: Manuscript; result: ScanResult; session: Session; onchange: (s: Session) => void; onshow?: (ids: string | string[]) => void } = $props();
 
-  type Tab = 'review' | 'history' | 'compare';
+  type Tab = 'review' | 'history';
   let tab: Tab = $state('review');
   let cursor = $state(0);
   let notice = $state('');
@@ -70,7 +70,8 @@
   let allLimit: Record<string, number> = $state({});
   // Groups start closed, and their items are only drawn once opened.
   let open: Record<string, boolean> = $state({});
-  let compareLimit = $state(20);
+  // Corrections whose Before and after is open.
+  let compared: Record<string, boolean> = $state({});
 
   const groups = $derived(
     CHECKS.map((info) => ({ info, entries: session.entries.filter((e) => e.finding.check === info.id) })).filter((g) => g.entries.length),
@@ -80,43 +81,20 @@
     pending: 'To review', auto: 'Corrected automatically', accepted: 'You accepted', ignored: 'Left as it is', undone: 'Undone', covered: 'Covered by another correction',
   };
 
-  // Before and after: paragraphs with active corrections.
-  const changed = $derived.by(() => {
-    const byParagraph = new Map<number, Entry[]>();
-    for (const e of session.entries) {
-      if (!isActive(e)) continue;
-      const list = byParagraph.get(e.finding.paragraph) ?? [];
-      list.push(e);
-      byParagraph.set(e.finding.paragraph, list);
-    }
-    return [...byParagraph].sort((a, b) => a[0] - b[0]);
-  });
-
-  /** The original and corrected text, split so the changed pieces can be marked. */
-  /** Each piece is plain text (id null) or a change, with the id of the correction it belongs to. */
-  type Piece = [text: string, id: string | null];
-  function pieces(paragraph: number, entries: Entry[]): { before: Piece[]; after: Piece[]; notes: string[] } {
-    const text = texts[paragraph] ?? '';
-    const ranged = entries
-      .filter((e) => e.finding.fix?.type === 'text')
-      .map((e) => ({ id: e.finding.id, fix: e.finding.fix as Extract<NonNullable<Entry['finding']['fix']>, { type: 'text' }> }))
-      .sort((a, b) => a.fix.start - b.fix.start);
-    const before: Piece[] = [];
-    const after: Piece[] = [];
-    let cursorAt = 0;
-    for (const { id, fix: f } of ranged) {
-      if (f.start < cursorAt) continue;
-      before.push([text.slice(cursorAt, f.start), null], [visible(text.slice(f.start, f.end)) || '‸', id]);
-      after.push([text.slice(cursorAt, f.start), null], [visible(f.replacement) || '‸', id]);
-      cursorAt = f.end;
-    }
-    before.push([text.slice(cursorAt), null]);
-    after.push([text.slice(cursorAt), null]);
-    const notes = entries
-      .filter((e) => e.finding.fix && e.finding.fix.type !== 'text')
-      .map((e) => `${checkName(e.finding.check)}: ${replacementOf(e)}`);
-    for (const e of entries) if (e.finding.fix?.type === 'text' && e.finding.fix.paragraph) notes.push(`${checkName(e.finding.check)}: ${replacementOf({ ...e, finding: { ...e.finding, fix: { type: 'paragraph', props: e.finding.fix.paragraph } } })}`);
-    return { before, after, notes };
+  /** One correction's sentence, before and after, with the changed characters marked. */
+  function comparison(e: Entry): { before: string[]; after: string[]; cutStart: boolean; cutEnd: boolean } | null {
+    const fix = e.finding.fix;
+    if (fix?.type !== 'text') return null;
+    const text = texts[e.finding.paragraph] ?? '';
+    const { from, to, cutStart, cutEnd } = sentenceAround(text, fix.start, fix.end);
+    const lead = text.slice(from, fix.start);
+    const tail = text.slice(fix.end, to);
+    return {
+      before: [lead, visible(text.slice(fix.start, fix.end)) || '‸', tail],
+      after: [lead, visible(fix.replacement) || '‸', tail],
+      cutStart,
+      cutEnd,
+    };
   }
 </script>
 
@@ -147,7 +125,6 @@
   <div class="tabs" role="tablist" aria-label="Review">
     <button type="button" role="tab" aria-selected={tab === 'review'} class:on={tab === 'review'} onclick={() => (tab = 'review')}>Review ({fmt(tally.pending)})</button>
     <button type="button" role="tab" aria-selected={tab === 'history'} class:on={tab === 'history'} onclick={() => (tab = 'history')}>Corrections ({fmt(history.length)})</button>
-    <button type="button" role="tab" aria-selected={tab === 'compare'} class:on={tab === 'compare'} onclick={() => (tab = 'compare')}>Before and after</button>
   </div>
   <p class="status good" aria-live="polite">{notice}</p>
 
@@ -230,36 +207,24 @@
                 <button type="button" class="link" onclick={() => act(redo(session, original, e.finding.id), 'Redone.')}>Redo</button>
               {/if}
               {#if onshow}<button type="button" class="link" onclick={() => onshow(e.finding.id)}>Show in text</button>{/if}
+              {#if e.finding.fix?.type === 'text'}<button type="button" class="link" aria-expanded={Boolean(compared[e.finding.id])} onclick={() => (compared[e.finding.id] = !compared[e.finding.id])}>Before and after</button>{/if}
             </div>
+            {#if compared[e.finding.id]}
+              {@const c = comparison(e)}
+              {#if c}
+                <div class="pair">
+                  <div class="side"><div class="label">Before</div><p lang="en">{c.cutStart ? '…' : ''}{c.before[0]}<del>{c.before[1]}</del>{c.before[2]}{c.cutEnd ? '…' : ''}</p></div>
+                  <div class="side"><div class="label">After</div><p lang="en">{c.cutStart ? '…' : ''}{c.after[0]}<ins>{c.after[1]}</ins>{c.after[2]}{c.cutEnd ? '…' : ''}</p></div>
+                </div>
+              {/if}
+            {/if}
           </li>
         {/each}
       </ol>
+      <p class="note">Tap <strong>Before and after</strong> on any correction to compare its sentence: removed characters are struck through, added characters are highlighted.</p>
       {#if history.length > historyLimit}<button type="button" class="secondary more" onclick={() => (historyLimit += PAGE)}>Show more</button>{/if}
     {:else}
       <p class="note">No corrections yet. Accepted suggestions appear here, and each can be undone.</p>
-    {/if}
-  {:else}
-    {#if changed.length}
-      <p class="note">Every paragraph with a correction in it, whether made automatically or accepted by you. Suggestions waiting for review appear here once you accept them.</p>
-      <p class="note">{fmt(changed.length)} {changed.length === 1 ? 'paragraph changes' : 'paragraphs change'}. Removed characters are struck through; added characters are highlighted. Tap a change to see it in your text.</p>
-      {#each changed.slice(0, compareLimit) as [paragraph, entries] (paragraph)}
-        {@const p = pieces(paragraph, entries)}
-        <article class="compare">
-          <div class="where">{describeLocation(locations[paragraph])}</div>
-          <div class="pair">
-            <div class="side"><div class="label">Before</div><p lang="en">{#each p.before as [t, id], i (i)}{#if id && onshow}<button type="button" class="mark" aria-label={`Show this change in your text: ${t}`} onclick={() => onshow(id)}><del>{t}</del></button>{:else if id}<del>{t}</del>{:else}{t}{/if}{/each}</p></div>
-            <div class="side"><div class="label">After</div><p lang="en">{#each p.after as [t, id], i (i)}{#if id && onshow}<button type="button" class="mark" aria-label={`Show this change in your text: ${t}`} onclick={() => onshow(id)}><ins>{t}</ins></button>{:else if id}<ins>{t}</ins>{:else}{t}{/if}{/each}</p></div>
-          </div>
-          {#if onshow}
-            {@const n = entries.filter((e) => e.finding.fix).length}
-            <div class="row"><button type="button" class="secondary" onclick={() => onshow(entries.map((e) => e.finding.id))}>Show {n === 1 ? 'this change' : `all ${n} changes`} in text</button></div>
-          {/if}
-          {#each p.notes as note (note)}<p class="note">{note}</p>{/each}
-        </article>
-      {/each}
-      {#if changed.length > compareLimit}<button type="button" class="secondary more" onclick={() => (compareLimit += 20)}>Show more</button>{/if}
-    {:else}
-      <p class="note">Nothing has changed yet.</p>
     {/if}
   {/if}
   <p class="note key">In the excerpts, · is a space, ° a non-breaking space, → a tab, ↵ a line break and ‸ marks where something was added or removed.</p>
@@ -298,14 +263,10 @@
   .badge { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
   .badge.auto, .badge.accepted { color: var(--accent); }
   .more { margin-bottom: 12px; }
-  .compare { border-top: 1px solid var(--line); padding: 10px 0; }
+  .item .pair { margin-top: 8px; }
   .pair { display: grid; grid-template-columns: 1fr; gap: 8px; }
   @media (min-width: 700px) { .pair { grid-template-columns: 1fr 1fr; } }
   .side p { font-family: 'Times New Roman', Times, serif; font-size: 16px; margin: 2px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
   .label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
   .key { margin-top: 12px; }
-  /* A tappable change in Before and after: small to look at, with a bigger area to tap. */
-  .mark { all: unset; cursor: pointer; position: relative; border-radius: 2px; }
-  .mark::after { content: ''; position: absolute; inset: -10px -8px; }
-  .mark:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>

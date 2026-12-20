@@ -93,3 +93,38 @@ export function snippet(text: string, finding: Finding, room = 40): Snippet {
     replacement,
   };
 }
+
+/**
+ * The sentence around a change, for showing it before and after: from just
+ * after the previous sentence's end to the end of this one. Very long
+ * sentences are shortened around the change, with … marking the cut.
+ */
+export function sentenceAround(text: string, start: number, end: number, max = 240): { from: number; to: number; cutStart: boolean; cutEnd: boolean } {
+  // A sentence ends at . ! ? or … followed by any closing quotes or brackets, then a space.
+  const ender = /[.!?…]["”’')\]]*\s+/g;
+  // The full stop in Mr. or e.g. doesn't end a sentence.
+  const abbreviation = /(?:^|[\s(“"‘'])(?:Mr|Mrs|Ms|Mx|Dr|St|Prof|Rev|Sr|Jr|Capt|Col|Gen|Lt|Sgt|Mt|No|vs|etc|e\.g|i\.e)$/i;
+  const ends = (m: RegExpExecArray) => !(text[m.index] === '.' && abbreviation.test(text.slice(0, m.index)));
+  let from = 0;
+  for (let m = ender.exec(text); m && m.index + m[0].length <= start; m = ender.exec(text)) if (ends(m)) from = m.index + m[0].length;
+  ender.lastIndex = Math.max(end, from);
+  let next = ender.exec(text);
+  while (next && !ends(next)) next = ender.exec(text);
+  let to = next ? next.index + next[0].length : text.length;
+  while (to > from && /\s/.test(text[to - 1]!)) to--;
+  let cutStart = false;
+  let cutEnd = false;
+  if (to - from > max) {
+    const half = Math.floor((max - (end - start)) / 2);
+    const a = Math.max(from, start - half);
+    const b = Math.min(to, end + half);
+    // Cut at spaces, so words aren't split.
+    const a2 = a > from ? text.indexOf(' ', a) + 1 || a : a;
+    const b2 = b < to ? text.lastIndexOf(' ', b) : b;
+    cutStart = a2 > from;
+    cutEnd = b2 < to;
+    from = Math.min(a2, start);
+    to = Math.max(b2, end);
+  }
+  return { from, to, cutStart, cutEnd };
+}

@@ -51,24 +51,3 @@ test('with reduced motion, old and new are shown side by side without flashing',
   await expect(page.getByRole('button', { name: 'Replay' })).toHaveCount(0);
   await context.close();
 });
-
-test('Before and after says characters, not text', async ({ page }) => {
-  await checkWillows(page);
-  await page.getByRole('tab', { name: 'Before and after' }).click();
-  await expect(page.getByText('Removed characters are struck through; added characters are highlighted.')).toBeVisible();
-});
-
-test('Before and after can show all of a paragraph’s changes at once, or one by tapping it', async ({ page }) => {
-  await checkWillows(page);
-  await page.getByRole('tab', { name: 'Before and after' }).click();
-  await expect(page.getByText('Every paragraph with a correction in it')).toBeVisible();
-  const first = page.locator('article.compare').first();
-  const all = first.getByRole('button', { name: /^Show all \d+ changes in text$/ });
-  const n = Number((await all.innerText()).match(/\d+/)![0]);
-  await all.click();
-  await expect(page.locator('.sheet .flash')).toHaveCount(n);
-  await expect(page.locator('.spot-bar')).toContainText(`${n} corrections in this paragraph`);
-  await page.getByRole('button', { name: 'Back to review' }).click();
-  await first.locator('.side').first().getByRole('button', { name: /Show this change/ }).first().click();
-  await expect(page.locator('.sheet .flash')).toHaveCount(1);
-});
