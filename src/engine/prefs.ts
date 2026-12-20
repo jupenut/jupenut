@@ -45,7 +45,7 @@ export const CHECKS: readonly CheckInfo[] = [
   { id: 'two-ways', name: 'Words written two ways', defaultMode: 'review', allowAuto: false, safeguard: 'Only a word hyphenated in one place and joined up in another (e-mail and email), or OK and okay. Pairs that mean different things, such as re-cover and recover, are left alone.' },
   { id: 'page-breaks', name: 'Page breaks', defaultMode: 'review', allowAuto: false, safeguard: 'Section breaks are never removed.' },
   { id: 'leftover-markup', name: 'Tracked changes and comments', defaultMode: 'review', allowAuto: false, safeguard: 'Word files only. Never removes anything: it tells you where they are, so you can deal with them in Word.' },
-  { id: 'submission-layout', name: 'Submission layout', defaultMode: 'ignore', allowAuto: false, safeguard: 'Off until you switch it on. Word files only. Compares with the usual standard (12 pt, double spacing, 2.5 cm margins, page numbers). Agents and publishers vary, so check their guidelines.' },
+  { id: 'submission-layout', name: 'Submission layout', defaultMode: 'ignore', allowAuto: false, safeguard: 'Off until you switch it on. Word files only. Compares with the usual standard (Times New Roman, 12 pt, double spacing, 2.5 cm margins, page numbers), or a layout you choose. It only ever asks.' },
 ];
 
 export type DialogueStyle = 'double' | 'single';
@@ -70,6 +70,8 @@ export interface Preferences {
   spelling: SpellingStyle;
   checks: Record<string, CheckMode>;
   exceptions: PermanentException[];
+  /** What the Submission layout check compares with. */
+  submission: SubmissionLayout;
   ui: {
     installGuideDismissed: boolean;
   };
@@ -98,6 +100,62 @@ export const SPELLING_OPTIONS: ReadonlyArray<{ value: SpellingStyle; label: stri
   { value: 'american', label: 'American English', example: 'color, realize, traveled' },
 ];
 
+// ---------- Submission layout ----------
+// Every choice is a fixed list (no typing), and 'any' means don't check it.
+
+export interface SubmissionLayout {
+  preset: 'standard' | 'custom';
+  font: string;
+  size: string;
+  spacing: string;
+  margins: string;
+  pageNumbers: string;
+}
+
+export interface LayoutOption { value: string; label: string }
+
+export const LAYOUT_FONTS: readonly LayoutOption[] = [
+  { value: 'Times New Roman', label: 'Times New Roman' },
+  { value: 'Georgia', label: 'Georgia' },
+  { value: 'Garamond', label: 'Garamond (any version)' },
+  { value: 'Courier New', label: 'Courier New' },
+  { value: 'Arial', label: 'Arial' },
+  { value: 'Calibri', label: 'Calibri' },
+  { value: 'any', label: 'Don’t check' },
+];
+export const LAYOUT_SIZES: readonly LayoutOption[] = [
+  ...['10', '11', '12', '13', '14'].map((v) => ({ value: v, label: `${v} pt` })),
+  { value: 'any', label: 'Don’t check' },
+];
+export const LAYOUT_SPACINGS: readonly LayoutOption[] = [
+  { value: '1', label: 'Single' },
+  { value: '1.5', label: '1.5 lines' },
+  { value: '2', label: 'Double' },
+  { value: 'any', label: 'Don’t check' },
+];
+/** Margins: the value is in centimetres. */
+export const LAYOUT_MARGINS: readonly LayoutOption[] = [
+  { value: '2', label: '2 cm' },
+  { value: '2.54', label: '2.5 cm (1 inch)' },
+  { value: '3', label: '3 cm' },
+  { value: '3.18', label: '3.2 cm (1¼ inches)' },
+  { value: '3.81', label: '3.8 cm (1½ inches)' },
+  { value: 'any', label: 'Don’t check' },
+];
+export const LAYOUT_PAGE_NUMBERS: readonly LayoutOption[] = [
+  { value: 'required', label: 'Required' },
+  { value: 'any', label: 'Don’t check' },
+];
+
+export const STANDARD_LAYOUT: SubmissionLayout = {
+  preset: 'standard', font: 'Times New Roman', size: '12', spacing: '2', margins: '2.54', pageNumbers: 'required',
+};
+
+/** The layout the check actually compares with. */
+export function activeLayout(layout: SubmissionLayout): SubmissionLayout {
+  return layout.preset === 'standard' ? STANDARD_LAYOUT : layout;
+}
+
 export const SCENE_BREAK_MARKERS = ['* * *', '***', '#', '⁂', '~'] as const;
 
 export function defaultPreferences(_language = 'en-GB'): Preferences {
@@ -113,8 +171,29 @@ export function defaultPreferences(_language = 'en-GB'): Preferences {
     spelling: 'off',
     checks,
     exceptions: [],
+    submission: { ...STANDARD_LAYOUT },
     ui: { installGuideDismissed: false },
   };
+}
+
+function validLayout(input: unknown, warnings: string[]): SubmissionLayout {
+  const layout = { ...STANDARD_LAYOUT };
+  if (!input || typeof input !== 'object') return layout;
+  const raw = input as Record<string, unknown>;
+  const lists: Record<Exclude<keyof SubmissionLayout, 'preset'>, readonly LayoutOption[]> = {
+    font: LAYOUT_FONTS, size: LAYOUT_SIZES, spacing: LAYOUT_SPACINGS, margins: LAYOUT_MARGINS, pageNumbers: LAYOUT_PAGE_NUMBERS,
+  };
+  let broken = false;
+  layout.preset = oneOf(raw.preset, ['standard', 'custom'] as const, 'standard');
+  if (raw.preset !== undefined && raw.preset !== layout.preset) broken = true;
+  for (const [key, options] of Object.entries(lists) as Array<[keyof typeof lists, readonly LayoutOption[]]>) {
+    const values = options.map((o) => o.value);
+    const value = raw[key];
+    layout[key] = oneOf(value, values, STANDARD_LAYOUT[key]);
+    if (value !== undefined && layout[key] !== value) broken = true;
+  }
+  if (broken) warnings.push('Part of the submission layout wasn’t recognised, so the standard is used there.');
+  return layout;
 }
 
 const oneOf = <T extends string>(value: unknown, options: readonly T[], fallback: T): T =>
@@ -192,6 +271,7 @@ export function validatePreferences(input: unknown, language = 'en-GB'): Validat
       spelling: pick('spelling', ['off', 'british', 'oxford', 'american'] as const, defaults.spelling, 'The spelling choice'),
       checks,
       exceptions,
+      submission: validLayout(raw.submission, warnings),
       ui: { installGuideDismissed: ui.installGuideDismissed === true },
     },
     warnings,

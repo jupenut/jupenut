@@ -14,6 +14,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.8.0',
+    date: '20 December 2026',
+    title: 'Your own submission layout',
+    changes: [
+      'Submission layout can now compare with your own layout as well as the usual standard. Once the check is switched on, choose My own layout under Settings and pick the font, text size, line spacing, margins and page numbers from simple lists. Choose Don’t check for anything your agent or publisher doesn’t mention.',
+      'The usual standard now includes the font, Times New Roman.',
+      'Your layout is saved with your other settings, and included when you export them.',
+      'Submission layout is still off unless you switch it on, and it only ever asks: it never changes your layout.',
+    ],
+  },
+  {
     version: '1.7.0',
     date: '20 December 2026',
     title: 'Seven new checks',
