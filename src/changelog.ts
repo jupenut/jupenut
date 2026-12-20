@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.5.1',
+    date: '20 December 2026',
+    changes: [
+      'After a check, what the check found now comes first, straight under your text’s heading. Copy, Save and the finishing buttons follow in a “When you’re done” box, then your text.',
+      'The List of changes buttons have moved to the bottom of the Corrections tab, next to the list they save.',
+      'On phones, Show in text now sits on its own line under Previous and Next.',
+    ],
+  },
+  {
     version: '1.5.0',
     date: '20 December 2026',
     title: 'Save as Word file',

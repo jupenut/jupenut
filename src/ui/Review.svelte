@@ -9,7 +9,7 @@
   } from '../engine/session';
   import { prefsState } from '../lib/prefs-state.svelte';
 
-  let { original, result, session, onchange, onshow }: { original: Manuscript; result: ScanResult; session: Session; onchange: (s: Session) => void; onshow?: (ids: string | string[]) => void } = $props();
+  let { original, result, session, onchange, onshow, onsavelist }: { original: Manuscript; result: ScanResult; session: Session; onchange: (s: Session) => void; onshow?: (ids: string | string[]) => void; onsavelist?: (kind: 'csv' | 'html') => Promise<boolean> } = $props();
 
   type Tab = 'review' | 'history';
   let tab: Tab = $state('review');
@@ -70,6 +70,12 @@
   let allLimit: Record<string, number> = $state({});
   // Groups start closed, and their items are only drawn once opened.
   let open: Record<string, boolean> = $state({});
+  let listSaved = $state('');
+  async function saveList(kind: 'csv' | 'html'): Promise<void> {
+    listSaved = '';
+    if (await onsavelist?.(kind)) listSaved = 'List of changes saved.';
+  }
+
   // Corrections whose Before and after is open.
   let compared: Record<string, boolean> = $state({});
 
@@ -149,9 +155,9 @@
         </div>
         <div class="row nav">
           <button type="button" class="secondary" onclick={() => go(-1)} disabled={cursor === 0}>Previous</button>
-          {#if onshow}<button type="button" class="secondary" onclick={() => onshow(current.finding.id)}>Show in text</button>{/if}
           <button type="button" class="secondary" onclick={() => go(1)} disabled={cursor >= waiting.length - 1}>Next</button>
         </div>
+        {#if onshow}<div class="row"><button type="button" class="secondary" onclick={() => onshow(current.finding.id)}>Show in text</button></div>{/if}
       </div>
     {:else}
       <p class="status good">Nothing left to review.</p>
@@ -223,6 +229,16 @@
       </ol>
       <p class="note">Tap <strong>Before and after</strong> on any correction to compare its sentence: removed characters are struck through, added characters are highlighted.</p>
       {#if history.length > historyLimit}<button type="button" class="secondary more" onclick={() => (historyLimit += PAGE)}>Show more</button>{/if}
+      {#if onsavelist}
+        <div class="save-list">
+          <p><strong>Save this list of changes</strong>, every finding and what happened to it:</p>
+          <div class="row">
+            <button type="button" class="secondary" onclick={() => saveList('csv')}>List of changes (spreadsheet)</button>
+            <button type="button" class="secondary" onclick={() => saveList('html')}>List of changes (web page)</button>
+          </div>
+          <p class="note" aria-live="polite">{listSaved}</p>
+        </div>
+      {/if}
     {:else}
       <p class="note">No corrections yet. Accepted suggestions appear here, and each can be undone.</p>
     {/if}
@@ -264,6 +280,8 @@
   .badge.auto, .badge.accepted { color: var(--accent); }
   .more { margin-bottom: 12px; }
   .item .pair { margin-top: 8px; }
+  .save-list { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .save-list p { margin: 0 0 8px; }
   .pair { display: grid; grid-template-columns: 1fr; gap: 8px; }
   @media (min-width: 700px) { .pair { grid-template-columns: 1fr 1fr; } }
   .side p { font-family: 'Times New Roman', Times, serif; font-size: 16px; margin: 2px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
