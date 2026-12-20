@@ -68,7 +68,7 @@ export async function saveDecisions(session: Session): Promise<void> {
   await touch({ checked: true, toReview, corrections });
 }
 
-/** Forgets the check (after "Back to editing"), keeping the text. */
+/** Forgets the check (after "Discard check and edit"), keeping the text. */
 export async function forgetScan(manuscript: Manuscript, wordFile: WordFile | null, words: number): Promise<void> {
   await saveManuscript(manuscript, wordFile, words);
 }

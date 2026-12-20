@@ -94,15 +94,15 @@ test('Before and after on a correction shows its sentence both ways', async ({ p
 test('reports download as a spreadsheet and a web page', async ({ page }) => {
   await pasteAndCheck(page, ['"Hi,"  she said.', 'What??']);
   const csvPromise = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Report (spreadsheet)' }).click();
+  await page.getByRole('button', { name: 'List of changes (spreadsheet)' }).click();
   const csv = await csvPromise;
-  expect(csv.suggestedFilename()).toMatch(/^Pasted-text-report-\d{4}-\d{2}-\d{2}\.csv$/);
+  expect(csv.suggestedFilename()).toMatch(/^Pasted-text-changes-\d{4}-\d{2}-\d{2}\.csv$/);
   const csvText = readFileSync(await csv.path(), 'utf8');
   expect(csvText).toContain('"Straight quotes","Paragraph 1","Corrected automatically"');
   expect(csvText).toContain('"Repeated punctuation","Paragraph 2","Not reviewed"');
 
   const htmlPromise = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Report (web page)' }).click();
+  await page.getByRole('button', { name: 'List of changes (web page)' }).click();
   const html = readFileSync(await (await htmlPromise).path(), 'utf8');
   expect(html).toContain('<title>Report: Pasted text</title>');
 });
@@ -110,7 +110,7 @@ test('reports download as a spreadsheet and a web page', async ({ page }) => {
 test('Finish clears the text and returns to the start', async ({ page }) => {
   await pasteAndCheck(page, ['Two  spaces.']);
   page.once('dialog', (d) => d.accept());
-  await page.getByRole('button', { name: 'Finish' }).click();
+  await page.getByRole('button', { name: 'Finish and clear' }).click();
   await expect(page.getByRole('heading', { name: 'Check your writing' })).toBeVisible();
 });
 

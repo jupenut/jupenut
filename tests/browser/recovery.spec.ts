@@ -82,7 +82,7 @@ test('Start fresh and Finish both delete saved progress', async ({ page }) => {
   await page.getByRole('button', { name: 'Check this text' }).click();
   await expect(page.getByRole('heading', { name: 'What the check found' })).toBeVisible();
   page.once('dialog', (d) => d.accept());
-  await page.getByRole('button', { name: 'Finish' }).click();
+  await page.getByRole('button', { name: 'Finish and clear' }).click();
   await page.waitForTimeout(300);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Check your writing' })).toBeVisible();

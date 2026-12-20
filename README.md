@@ -8,8 +8,8 @@ The app is published at <https://curlyquotes.uk/> (the old address, <https://jup
 
 ## Status: Stage 5, large manuscripts
 
-- **Paste or open a Word file**, all 22 checks, the review queue with undo, before-and-after, reports, and saving a corrected Word file or copying the text out (Stages 1 to 4).
-- **Picking up where you left off**: the text, any Word file, the check results and every review decision are saved on the device as you go. Reopening the app offers to carry on. Saved progress is deleted on Finish, with Clear all temporary data (Settings), or automatically 7 days after it was last worked on. Preferences live in a separate store and are never touched.
+- **Paste or open a Word file**, all 23 checks, the review queue with undo, Show in text, Before and after on each correction, lists of changes, and saving a corrected Word file or copying the text out (Stages 1 to 4, refined since).
+- **Picking up where you left off**: the text, any Word file, the check results and every review decision are saved on the device as you go. Reopening the app offers to carry on. Saved progress is deleted on Finish and clear, with Clear all temporary data (Settings), or automatically 7 days after it was last worked on. Preferences live in a separate store and are never touched.
 - **Long manuscripts stay responsive**: review decisions rebuild only the paragraphs they touch; copy text is prepared in the background worker; the worker saves Word files and check results itself; review lists only draw groups that are open; the text is shown 100 paragraphs at a time.
 - **Measured on a 200,000-word Word file** in desktop browsers (one at a time): opening 0.6–1.2 s, checking 1.5–2.4 s, and the longest screen freeze 0.02–0.16 s. The plan's targets (a full check under 15 seconds on an older iPhone, no freeze over 0.1 s) still need confirming on real devices.
 
