@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.5.0',
+    date: '20 December 2026',
+    title: 'Save as Word file',
+    changes: [
+      'Pasted text can now be saved as a Word file (.docx), with its italics, bold, indents, spacing, headings and page breaks. Word, Google Docs and Pages can all open it.',
+      'Save as a web page has gone: pasted text saves as a Word file instead, and Word files keep Save corrected Word file.',
+    ],
+  },
+  {
     version: '1.4.2',
     date: '20 December 2026',
     changes: [

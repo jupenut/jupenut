@@ -72,11 +72,3 @@ export function toHtml(manuscript: Manuscript): string {
 export function toPlainText(manuscript: Manuscript): string {
   return manuscript.paragraphs.map((p) => (p.kind === 'rule' ? '' : paragraphText(p))).join('\n');
 }
-
-/** A complete web page, for saving when the clipboard refuses formatted text. */
-export function toWebPage(manuscript: Manuscript, title: string): string {
-  return (
-    '<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8">' +
-    `<title>${escapeHtml(title)}</title></head><body>${toHtml(manuscript)}</body></html>`
-  );
-}

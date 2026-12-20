@@ -3,7 +3,8 @@
   import { tick } from 'svelte';
   import { paragraphText, wordCount, type Manuscript } from '../engine/model';
   import { editParagraphText } from '../engine/edit';
-  import { toHtml, toPlainText, toWebPage } from '../engine/copy';
+  import { toHtml, toPlainText } from '../engine/copy';
+  import { createDocx, newDocxName } from '../engine/docx/create';
   import { sourceName } from '../engine/paste/detect';
   import { copyFormatted, type PreparedCopy } from '../lib/copy-out';
   import { saveFile } from '../lib/save-file';
@@ -242,7 +243,9 @@
     }
     const outcome = await copyFormatted(prepared);
     if (outcome === 'failed') {
-      copyMessage = 'This browser wouldn’t copy formatted text. Save it as a web page instead, then open that in your writing app.';
+      copyMessage = wordFile
+        ? 'This browser wouldn’t copy formatted text. Save the corrected Word file instead.'
+        : 'This browser wouldn’t copy formatted text. Save it as a Word file instead, then open that in your writing app.';
       copyKind = 'bad';
       copyFailed = true;
     } else {
@@ -251,10 +254,30 @@
     }
   }
 
-  async function saveWebPage(): Promise<void> {
-    const outcome = await saveFile(toWebPage(shown, 'Checked text'), 'Checked text.html', 'text/html');
+  // Pasted text can be saved as a new Word file. Like copying, it's prepared
+  // ahead, because Safari only allows saving during the tap itself.
+  let newDocx: { bytes: Uint8Array; name: string } | null = $state.raw(null);
+  $effect(() => {
+    const current = shown;
+    newDocx = null;
+    if (wordFile) return;
+    let live = true;
+    const timer = setTimeout(() => {
+      createDocx(current)
+        .then((bytes) => { if (live) newDocx = { bytes, name: newDocxName() }; })
+        .catch(() => {});
+    }, 400);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  });
+
+  async function saveNewWord(): Promise<void> {
+    if (!newDocx) return;
+    const outcome = await saveFile(newDocx.bytes as BlobPart, newDocx.name, DOCX_TYPE);
     if (outcome !== 'cancelled') {
-      copyMessage = 'Saved. Google Docs and Word can both open it with the formatting.';
+      copyMessage = `Saved as ${newDocx.name}. Word, Google Docs and Pages can all open it.`;
       copyKind = 'good';
     }
   }
@@ -391,7 +414,9 @@
         <button type="button" onclick={saveWord} disabled={!saved?.bytes}>{preparing ? 'Preparing the Word file…' : 'Save corrected Word file'}</button>
       {/if}
       <button type="button" class={scan && !wordFile ? '' : 'secondary'} onclick={copy} disabled={checking}>Copy with formatting</button>
-      <button type="button" class="secondary" onclick={saveWebPage} disabled={checking}>Save as a web page</button>
+      {#if !wordFile}
+        <button type="button" class="secondary" onclick={saveNewWord} disabled={checking || !newDocx}>{newDocx ? 'Save as Word file' : 'Preparing the Word file…'}</button>
+      {/if}
       {#if scan}
         <button type="button" class="secondary" onclick={() => saveReport('csv')}>List of changes (spreadsheet)</button>
         <button type="button" class="secondary" onclick={() => saveReport('html')}>List of changes (web page)</button>
@@ -400,7 +425,7 @@
       {/if}
     </div>
     {#if scan}
-      <p class="note under">The text below, and anything you copy or save, includes every correction that’s switched on. Undo any of them under Corrections.</p>
+      <p class="note under">The text below, and anything you copy or save, includes every correction that’s switched on. Undo any of them under Corrections.{#if !wordFile} The Word file opens in Word, Google Docs and Pages.{/if}</p>
     {/if}
     {#if scan}
       <!-- What each of these does is spelt out underneath, so nobody has to guess. -->
