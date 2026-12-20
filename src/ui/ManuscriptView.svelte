@@ -186,15 +186,13 @@
   });
 
   const reportBase = $derived(manuscript.fileName ?? 'Pasted text');
-  async function saveReport(kind: 'csv' | 'html'): Promise<void> {
-    if (!session || !scan) return;
+  /** Saves the list of changes; true when it was saved (not cancelled). */
+  async function saveReport(kind: 'csv' | 'html'): Promise<boolean> {
+    if (!session || !scan) return false;
     const outcome = kind === 'csv'
       ? await saveFile(reportCsv(manuscript, scan.labels, session), reportName(reportBase, 'csv'), 'text/csv')
-      : await saveFile(reportPage(manuscript, scan.labels, session, `Report: ${reportBase}`), reportName(reportBase, 'html'), 'text/html');
-    if (outcome !== 'cancelled') {
-      copyMessage = 'Report saved.';
-      copyKind = 'good';
-    }
+      : await saveFile(reportPage(manuscript, scan.labels, session, `Changes: ${reportBase}`), reportName(reportBase, 'html'), 'text/html');
+    return outcome !== 'cancelled';
   }
 
   function finish(): void {
@@ -398,13 +396,20 @@
     </div>
   {/if}
 
-  <div class="card actions">
-    {#if settingsChanged}
-      <div class="changed" role="status">
-        <p>Your settings have changed since this check. Check again to use them.</p>
-        <button type="button" onclick={checkAgain} disabled={checking}>Check again</button>
-      </div>
-    {/if}
+  {#if settingsChanged}
+    <div class="changed" role="status">
+      <p>Your settings have changed since this check. Check again to use them.</p>
+      <button type="button" onclick={checkAgain} disabled={checking}>Check again</button>
+    </div>
+  {/if}
+
+  {#if scan && session}
+    <Review original={manuscript} result={scan} {session} onchange={(s) => { closeSpot(false); session = s; }} onshow={showInText} onsavelist={saveReport} />
+  {/if}
+
+  <!-- Before a check: the Check button. After it: what to do once reviewed, below the review. -->
+  <div class="card actions" aria-labelledby={scan ? 'done-heading' : undefined}>
+    {#if scan}<h2 id="done-heading">When you’re done</h2>{/if}
     {#if scan}<BackupWarning size="compact" />{/if}
     <div class="row">
       {#if !scan}
@@ -417,15 +422,12 @@
       {#if !wordFile}
         <button type="button" class="secondary" onclick={saveNewWord} disabled={checking || !newDocx}>{newDocx ? 'Save as Word file' : 'Preparing the Word file…'}</button>
       {/if}
-      {#if scan}
-        <button type="button" class="secondary" onclick={() => saveReport('csv')}>List of changes (spreadsheet)</button>
-        <button type="button" class="secondary" onclick={() => saveReport('html')}>List of changes (web page)</button>
-      {:else}
+      {#if !scan}
         <button type="button" class="secondary" onclick={clear} disabled={checking}>Start again</button>
       {/if}
     </div>
     {#if scan}
-      <p class="note under">The text below, and anything you copy or save, includes every correction that’s switched on. Undo any of them under Corrections.{#if !wordFile} The Word file opens in Word, Google Docs and Pages.{/if}</p>
+      <p class="note under">The text below, and anything you copy or save, includes every correction that’s switched on. Undo any of them under Corrections.{#if !wordFile}{' '}The Word file opens in Word, Google Docs and Pages.{/if}</p>
     {/if}
     {#if scan}
       <!-- What each of these does is spelt out underneath, so nobody has to guess. -->
@@ -473,9 +475,6 @@
     {/if}
   </div>
 
-  {#if scan && session}
-    <Review original={manuscript} result={scan} {session} onchange={(s) => { closeSpot(false); session = s; }} onshow={showInText} />
-  {/if}
 
   <div id="manuscript-top"></div>
   {#if pages > 1}
@@ -537,6 +536,7 @@
 </section>
 
 <style>
+  .actions h2 { margin-top: 0; }
   .note.under { margin: 8px 0 0; }
   .endings { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 12px; }
   .ending { display: grid; gap: 4px; justify-items: start; }

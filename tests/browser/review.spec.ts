@@ -91,8 +91,9 @@ test('Before and after on a correction shows its sentence both ways', async ({ p
   await expect(item.locator('.pair')).toHaveCount(0);
 });
 
-test('reports download as a spreadsheet and a web page', async ({ page }) => {
+test('the list of changes downloads from the Corrections tab, as a spreadsheet and a web page', async ({ page }) => {
   await pasteAndCheck(page, ['"Hi,"  she said.', 'What??']);
+  await page.getByRole('tab', { name: /Corrections/ }).click();
   const csvPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'List of changes (spreadsheet)' }).click();
   const csv = await csvPromise;
@@ -104,7 +105,20 @@ test('reports download as a spreadsheet and a web page', async ({ page }) => {
   const htmlPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'List of changes (web page)' }).click();
   const html = readFileSync(await (await htmlPromise).path(), 'utf8');
-  expect(html).toContain('<title>Report: Pasted text</title>');
+  expect(html).toContain('<title>Changes: Pasted text</title>');
+  await expect(page.getByText('List of changes saved.')).toBeVisible();
+});
+
+test('the review comes first, then what to do when you’re done, then the text', async ({ page }) => {
+  await pasteAndCheck(page, ['"Hi,"  she said.', 'What??']);
+  const top = async (selector: string) => (await page.locator(selector).first().boundingBox())!.y;
+  const review = await top('#review-card');
+  const done = await top('h2#done-heading');
+  const sheet = await top('.sheet');
+  expect(review).toBeLessThan(done);
+  expect(done).toBeLessThan(sheet);
+  await expect(page.locator('.card.actions')).not.toContainText('List of changes');
+  await expect(page.locator('.card.actions')).toContainText('Undo any of them under Corrections. The Word file');
 });
 
 test('Finish clears the text and returns to the start', async ({ page }) => {
