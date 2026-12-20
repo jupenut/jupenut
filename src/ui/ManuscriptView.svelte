@@ -313,7 +313,7 @@
     next();
   }
 
-  /** One change, or several in the same paragraph (from Before and after), flashed together. */
+  /** One change, or several in the same paragraph, flashed together. */
   async function showInText(ids: string | string[]): Promise<void> {
     if (!session) return;
     const list = typeof ids === 'string' ? [ids] : ids;

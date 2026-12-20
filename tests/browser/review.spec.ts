@@ -1,4 +1,4 @@
-// Reviewing findings, undo, before and after, reports and Finish, in the built app.
+// Reviewing findings, undo, Before and after, reports and Finish, in the built app.
 
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -76,13 +76,19 @@ test('undoing and redoing corrections, including automatic ones', async ({ page 
   await expect(sheet(page)).toContainText('"Hi," she said...');
 });
 
-test('before and after shows each changed paragraph', async ({ page }) => {
+test('Before and after on a correction shows its sentence both ways', async ({ page }) => {
   await pasteAndCheck(page, ['"Hi,"  she said.', 'Unchanged paragraph.']);
-  await page.getByRole('tab', { name: 'Before and after' }).click();
-  const compare = page.locator('.compare');
-  await expect(compare).toHaveCount(1);
-  await expect(compare.locator('del').first()).toHaveText('"');
-  await expect(compare.locator('ins').first()).toHaveText('“');
+  await expect(page.getByRole('tab')).toHaveCount(2);
+  await page.getByRole('tab', { name: /Corrections/ }).click();
+  const item = page.locator('.items .item').filter({ hasText: 'Straight quotes' }).first();
+  const toggle = item.getByRole('button', { name: 'Before and after' });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(item.locator('.pair del')).toHaveText('"');
+  await expect(item.locator('.pair ins')).toHaveText('“');
+  await expect(item.locator('.pair')).toContainText('Hi,');
+  await toggle.click();
+  await expect(item.locator('.pair')).toHaveCount(0);
 });
 
 test('reports download as a spreadsheet and a web page', async ({ page }) => {

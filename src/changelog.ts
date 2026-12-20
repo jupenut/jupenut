@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.4.0',
+    date: '20 December 2026',
+    title: 'Simpler results',
+    changes: [
+      'The Before and after tab has been folded into Corrections, so the results have two tabs that fit on a phone: Review and Corrections.',
+      'Each correction now has a Before and after button, which shows its sentence both ways, right where you are.',
+    ],
+  },
+  {
     version: '1.3.1',
     date: '19 December 2026',
     changes: [
