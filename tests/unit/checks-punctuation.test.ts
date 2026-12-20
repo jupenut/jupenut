@@ -135,3 +135,16 @@ describe('punctuation checks say why', () => {
     expect(confidences('So....', ['three-full-stops'])).toEqual(['probable']);
   });
 });
+
+table('semicolons', ['semicolons'], [
+  ['She left early; which annoyed him.', 'She left early, which annoyed him.', 'She left early; which annoyed him.'],
+  ['He met the doctor; who said nothing.', 'He met the doctor, who said nothing.', 'He met the doctor; who said nothing.'],
+  ['He stayed; because it was raining.', 'He stayed, because it was raining.', 'He stayed; because it was raining.'],
+  ['I agreed; although I had doubts.', 'I agreed, although I had doubts.', 'I agreed; although I had doubts.'],
+  ['It seldom was; but he was glad.', 'It seldom was; but he was glad.', 'It seldom was; but he was glad.'],
+  ['She ran; and he followed.', 'She ran; and he followed.', 'She ran; and he followed.'],
+  ['He hesitated; which way now?', 'He hesitated; which way now?', 'He hesitated; which way now?'],
+  ['It might work; who knows.', 'It might work; who knows.', 'It might work; who knows.'],
+  ['Paris; Rome; Berlin.', 'Paris; Rome; Berlin.', 'Paris; Rome; Berlin.'],
+  ['The house; Which one?', 'The house; Which one?', 'The house; Which one?'],
+]);

@@ -24,6 +24,7 @@ export const CHECKS: readonly CheckInfo[] = [
   { id: 'repeated-punctuation', name: 'Repeated punctuation', defaultMode: 'review', allowAuto: true, safeguard: '?!, !? and punctuation before closing quotes are allowed.' },
   { id: 'missing-space', name: 'Missing space after punctuation', defaultMode: 'review', allowAuto: true, safeguard: 'Decimals, times, initials, abbreviations and web addresses are excluded.' },
   { id: 'space-before-punctuation', name: 'Space before punctuation', defaultMode: 'auto', allowAuto: true, safeguard: 'Automatic for commas and full stops only; spaces before opening quotes, dashes and ellipses are excluded.' },
+  { id: 'semicolons', name: 'Semicolons', defaultMode: 'review', allowAuto: false, safeguard: 'Only a semicolon before which, who, whom, whose, because, although or whereas. ; and and ; but are left alone, and so are questions.' },
   { id: 'unmatched-pairs', name: 'Unmatched quotes and brackets', defaultMode: 'review', allowAuto: false, safeguard: 'Speech running over several paragraphs is recognised.' },
   { id: 'trailing-spaces', name: 'Trailing spaces', defaultMode: 'auto', allowAuto: true, safeguard: 'Only plain spaces at the end of a paragraph.' },
   { id: 'double-spaces', name: 'Double spaces', defaultMode: 'auto', allowAuto: true, safeguard: 'Spaces at the start of a paragraph are left to the indent check.' },

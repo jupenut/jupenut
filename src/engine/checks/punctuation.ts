@@ -148,6 +148,34 @@ export const repeatedPunctuation: Check = {
   },
 };
 
+// ---------- Semicolons ----------
+// Only flags a semicolon before a word that starts a clause which can't stand
+// as a sentence on its own (which, who, because…). ‘; and’ and ‘; but’ are
+// left alone: they're correct, if old-fashioned, and classic novels are full
+// of them. Questions (‘; which way now?’) and ‘who knows’ are skipped.
+
+const DEPENDENT = /;(\s*)(which|who|whom|whose|because|although|whereas)\b/giu;
+
+export const semicolons: Check = {
+  id: 'semicolons',
+  run(ctx) {
+    const findings: Finding[] = [];
+    ctx.texts.forEach((text, p) => {
+      for (const m of text.matchAll(DEPENDENT)) {
+        const start = m.index;
+        const word = m[2]!;
+        const rest = text.slice(start + 1);
+        const clause = /^[^.!?…]*[.!?…]?/u.exec(rest)![0];
+        if (clause.trimEnd().endsWith('?')) continue;
+        if (/^\s*who\s+(knows|cares)\b/iu.test(rest)) continue;
+        findings.push(textFinding('semicolons', p, start, start + 1, 'probable',
+          `A semicolon before ‘${word.toLowerCase()}’. This is usually a comma: what follows a semicolon should be able to stand as a sentence on its own.`, ','));
+      }
+    });
+    return findings;
+  },
+};
+
 // ---------- Check 8: missing space after punctuation ----------
 
 const ABBREVIATIONS = new Set(['eg', 'ie', 'am', 'pm', 'vs', 'viz', 'cf', 'etc', 'al', 'ca', 'approx', 'nos', 'vol', 'fig', 'pp', 'ph']);

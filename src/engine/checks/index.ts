@@ -4,7 +4,7 @@
 
 import type { Check } from './types';
 import { straightApostrophes, straightQuotes, wrongWayApostrophes } from './quotes';
-import { dashSpacing, missingSpace, mixedDashes, repeatedPunctuation, spaceBeforePunctuation, threeFullStops } from './punctuation';
+import { dashSpacing, missingSpace, mixedDashes, repeatedPunctuation, semicolons, spaceBeforePunctuation, threeFullStops } from './punctuation';
 import { unmatchedPairs } from './pairs';
 import { doubleSpaces, tabIndents, trailingSpaces } from './spaces';
 import { alignment, blankParagraphs, firstLineIndent, fonts, paragraphSpacing } from './layout';
@@ -22,6 +22,7 @@ export const ALL_CHECKS: readonly Check[] = [
   repeatedPunctuation,
   missingSpace,
   spaceBeforePunctuation,
+  semicolons,
   unmatchedPairs,
   trailingSpaces,
   doubleSpaces,
