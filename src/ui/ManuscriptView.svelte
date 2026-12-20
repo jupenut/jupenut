@@ -393,8 +393,8 @@
       <button type="button" class={scan && !wordFile ? '' : 'secondary'} onclick={copy} disabled={checking}>Copy with formatting</button>
       <button type="button" class="secondary" onclick={saveWebPage} disabled={checking}>Save as a web page</button>
       {#if scan}
-        <button type="button" class="secondary" onclick={() => saveReport('csv')}>Report (spreadsheet)</button>
-        <button type="button" class="secondary" onclick={() => saveReport('html')}>Report (web page)</button>
+        <button type="button" class="secondary" onclick={() => saveReport('csv')}>List of changes (spreadsheet)</button>
+        <button type="button" class="secondary" onclick={() => saveReport('html')}>List of changes (web page)</button>
       {:else}
         <button type="button" class="secondary" onclick={clear} disabled={checking}>Start again</button>
       {/if}

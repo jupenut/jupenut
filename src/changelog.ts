@@ -18,6 +18,7 @@ export const RELEASES: Release[] = [
     date: '20 December 2026',
     changes: [
       'Clearer buttons after a check: Back to editing is now Discard check and edit, and Finish is now Finish and clear, each with a line underneath saying exactly what it does.',
+      'The Report buttons are now called List of changes, which says what they save.',
     ],
   },
   {

@@ -59,7 +59,7 @@
     <li><strong>Ignore all like this</strong> to skip every identical case in this manuscript.</li>
     <li><strong>Always ignore</strong>, so it’s never flagged again, such as a character’s name or a spelling you chose.</li>
   </ul>
-  <p>Every change can be undone and redone. The <strong>Corrections</strong> tab lists everything that changed. On each one, <strong>Show in text</strong> takes you to it in your manuscript, and <strong>Before and after</strong> shows its sentence both ways. You can save a report of the changes as a spreadsheet or a web page.</p>
+  <p>Every change can be undone and redone. The <strong>Corrections</strong> tab lists everything that changed. On each one, <strong>Show in text</strong> takes you to it in your manuscript, and <strong>Before and after</strong> shows its sentence both ways. You can save a list of the changes as a spreadsheet or a web page.</p>
   <p>If you close the app part way through, it offers to carry on where you left off for 7 days.</p>
 </section>
 

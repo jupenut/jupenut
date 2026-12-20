@@ -94,7 +94,7 @@ test('Before and after on a correction shows its sentence both ways', async ({ p
 test('reports download as a spreadsheet and a web page', async ({ page }) => {
   await pasteAndCheck(page, ['"Hi,"  she said.', 'What??']);
   const csvPromise = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Report (spreadsheet)' }).click();
+  await page.getByRole('button', { name: 'List of changes (spreadsheet)' }).click();
   const csv = await csvPromise;
   expect(csv.suggestedFilename()).toMatch(/^Pasted-text-report-\d{4}-\d{2}-\d{2}\.csv$/);
   const csvText = readFileSync(await csv.path(), 'utf8');
@@ -102,7 +102,7 @@ test('reports download as a spreadsheet and a web page', async ({ page }) => {
   expect(csvText).toContain('"Repeated punctuation","Paragraph 2","Not reviewed"');
 
   const htmlPromise = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Report (web page)' }).click();
+  await page.getByRole('button', { name: 'List of changes (web page)' }).click();
   const html = readFileSync(await (await htmlPromise).path(), 'utf8');
   expect(html).toContain('<title>Report: Pasted text</title>');
 });
