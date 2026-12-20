@@ -1,7 +1,7 @@
 // Opens a Word file into the same manuscript model pasted text uses, so every
 // check works the same on both. The file's bytes are never changed here.
 
-import type { ImportNote, Manuscript, Paragraph, Run, SourceApp } from '../model';
+import type { ImportNote, Manuscript, PageLayout, Paragraph, Run, SourceApp } from '../model';
 import { mergeRuns } from '../model';
 import { extract, readZip, ZipError, type Zip } from './zip';
 import { scanPart, type ScannedPart } from './scan';
@@ -72,6 +72,25 @@ async function readText(zip: Zip, path: string): Promise<string | null> {
 
 function plural(n: number, one: string, many: string): string {
   return `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
+}
+
+/** The main section's margins (the last section properties in the body) and whether any header or footer has a page number. */
+async function pageLayout(zip: Zip, bodyXml: string): Promise<PageLayout> {
+  const sections = [...bodyXml.matchAll(/<(?:\w+:)?pgMar\b[^>]*>/g)];
+  const tag = sections.length ? sections[sections.length - 1]![0] : null;
+  const twips = (name: string): number | null => {
+    const m = tag && new RegExp(`(?:\\w+:)?${name}\\s*=\\s*["'](-?\\d+)["']`).exec(tag);
+    return m ? Math.abs(Number(m[1])) / 20 : null;
+  };
+  const [top, bottom, left, right] = ['top', 'bottom', 'left', 'right'].map(twips);
+  const margins = top != null && bottom != null && left != null && right != null ? { top, bottom, left, right } : null;
+  let pageNumbers = false;
+  for (const entry of zip.entries) {
+    if (!/^word\/(header|footer)\d*\.xml$/.test(entry.name)) continue;
+    const xml = await readText(zip, entry.name);
+    if (xml && /(?:instrText[^>]*>[^<]*|instr\s*=\s*["'][^"']*)\bPAGE\b/.test(xml)) pageNumbers = true;
+  }
+  return { margins, pageNumbers };
 }
 
 export async function openDocx(input: Uint8Array | ArrayBuffer, fileName: string): Promise<OpenedDocx> {
@@ -155,6 +174,8 @@ export async function openDocx(input: Uint8Array | ArrayBuffer, fileName: string
         ...(part !== 'body' ? { part } : {}),
         ...(noteNumber !== undefined ? { noteNumber } : {}),
         ...(sp.sectionBreak ? { sectionBreak: true } : {}),
+        ...(sp.tracked ? { tracked: sp.tracked } : {}),
+        ...(sp.comments ? { comments: sp.comments } : {}),
         runs: mergeRuns(runs),
       });
       index.push([partNumber, local]);
@@ -183,6 +204,8 @@ export async function openDocx(input: Uint8Array | ArrayBuffer, fileName: string
     notes.push({ code: 'headers', message: 'Headers and footers aren’t checked, and stay exactly as they are.' });
   }
 
+  const page = await pageLayout(zip, parts.find((p) => p.part === 'body')?.xml ?? '');
+
   const manuscript: Manuscript = {
     source: 'docx',
     fileName,
@@ -190,6 +213,7 @@ export async function openDocx(input: Uint8Array | ArrayBuffer, fileName: string
     paragraphs,
     reliable: { fontSize: true, spaceBefore: true },
     notes,
+    page,
   };
   return { zip, parts, index, manuscript };
 }

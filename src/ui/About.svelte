@@ -66,12 +66,15 @@
 <section class="card" aria-labelledby="checks-heading">
   <h2 id="checks-heading">What it checks</h2>
   <ul>
-    <li><strong>Quotes and apostrophes:</strong> straight quotes and apostrophes, apostrophes facing the wrong way (’tis, rock ’n’ roll), and quotes or brackets that are opened but never closed.</li>
+    <li><strong>Quotes and apostrophes:</strong> straight quotes and apostrophes, apostrophes facing the wrong way (’tis, rock ’n’ roll), quotes or brackets that are opened but never closed, and stray spaces inside quotes.</li>
+    <li><strong>Dialogue:</strong> a full stop or a capital letter where a speech tag follows (“I’m going.” she said).</li>
     <li><strong>Punctuation:</strong> three full stops instead of an ellipsis, dash spacing, a mix of dash styles, doubled punctuation, a missing space after punctuation, a stray space before it, and a semicolon where a comma belongs.</li>
-    <li><strong>Spaces:</strong> double spaces, spaces at the end of a paragraph, tabs or spaces used as indents, and blank paragraphs.</li>
+    <li><strong>Spaces and hidden characters:</strong> double spaces, spaces at the end of a paragraph, tabs or spaces used as indents, blank paragraphs, and invisible characters left over from copying text out of web pages and PDFs.</li>
+    <li><strong>Words:</strong> the same word twice in a row, and a word written two ways in one manuscript (e-mail and email).</li>
     <li><strong>Layout:</strong> paragraph spacing, first-line indents, alignment and fonts, compared with the rest of your manuscript.</li>
     <li><strong>Structure:</strong> chapter headings, chapter numbering, scene breaks and page breaks.</li>
     <li><strong>Spelling (optional):</strong> American spellings in British English, or the other way round. Choose under Settings &gt; Spelling.</li>
+    <li><strong>Word files:</strong> tracked changes and comments still in the file, so they don’t go out by mistake. There’s also a <strong>Submission layout</strong> check (off until you switch it on under Settings) comparing your file with the usual standard of 12 pt, double spacing, 2.5 cm margins and page numbers. Agents and publishers each have their own guidelines, so always check theirs.</li>
   </ul>
   <p>Under Settings you can choose your house style (dialogue quotes, dashes, ellipses, scene break marker and spelling) and set each check to correct automatically, ask you, or be ignored. Use <strong>Export preferences</strong> to keep a copy of your settings or move them to another device.</p>
   <p class="note">It isn’t a grammar or general spelling checker, and it never rewrites your sentences.</p>

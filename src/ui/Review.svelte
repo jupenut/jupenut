@@ -22,6 +22,7 @@
   const waiting = $derived(queue(session));
   const current = $derived(waiting[Math.min(cursor, waiting.length - 1)]);
   const history = $derived(session.entries.filter((e) => isActive(e) || e.status === 'undone'));
+  const hasInvisible = $derived(session.entries.some((e) => e.finding.check === 'invisible-characters'));
   const checkName = (id: string) => CHECKS.find((c) => c.id === id)?.name ?? id;
   const where = (e: Entry) => describeLocation(locations[e.finding.paragraph]);
   const fmt = (n: number) => n.toLocaleString('en-GB');
@@ -243,7 +244,7 @@
       <p class="note">No corrections yet. Accepted suggestions appear here, and each can be undone.</p>
     {/if}
   {/if}
-  <p class="note key">In the excerpts, · is a space, ° a non-breaking space, → a tab, ↵ a line break and ‸ marks where something was added or removed.</p>
+  <p class="note key">In the excerpts, · is a space, ° a non-breaking space, → a tab, ↵ a line break{#if hasInvisible}, ◊ an invisible character{/if} and ‸ marks where something was added or removed.</p>
 </section>
 
 <style>

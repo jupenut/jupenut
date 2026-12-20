@@ -51,6 +51,9 @@ export interface ScannedParagraph {
   noteId: string | null;
   segments: Segment[];
   text: string;
+  /** Tracked changes and comments that start in this paragraph. */
+  tracked: number;
+  comments: number;
 }
 
 export interface ScannedPart {
@@ -193,7 +196,7 @@ export function scanPart(xml: string): ScannedPart {
         } else {
           paragraph = {
             index: paragraphs.length, start: lt, openEnd: gt + 1, end: gt + 1, selfClosing, pPr: null,
-            sectionBreak: false, inTable: tableDepth > 0, noteId, segments: [], text: '',
+            sectionBreak: false, inTable: tableDepth > 0, noteId, segments: [], text: '', tracked: 0, comments: 0,
           };
           if (selfClosing) {
             paragraphs.push(paragraph);
@@ -303,7 +306,10 @@ export function scanPart(xml: string): ScannedPart {
       case names.moveTo:
         if (!selfClosing) {
           trackedDepth += closing ? -1 : 1;
-          if (!closing) found.tracked++;
+          if (!closing) {
+            found.tracked++;
+            if (paragraph) paragraph.tracked++;
+          }
         }
         break;
 
@@ -333,7 +339,10 @@ export function scanPart(xml: string): ScannedPart {
         break;
 
       case names.commentRangeStart:
-        if (!closing) found.comments++;
+        if (!closing) {
+          found.comments++;
+          if (paragraph) paragraph.comments++;
+        }
         break;
 
       default:
