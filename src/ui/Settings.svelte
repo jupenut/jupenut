@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     CHECKS, DASH_OPTIONS, DIALOGUE_OPTIONS, ELLIPSIS_OPTIONS, SCENE_BREAK_MARKERS, SPELLING_OPTIONS,
+    LAYOUT_FONTS, LAYOUT_MARGINS, LAYOUT_PAGE_NUMBERS, LAYOUT_SIZES, LAYOUT_SPACINGS, STANDARD_LAYOUT,
     defaultPreferences, exportPreferences, importPreferences, preferencesFileName, ImportError, type CheckMode,
   } from '../engine/prefs';
   import { prefsState, replacePreferences } from '../lib/prefs-state.svelte';
@@ -94,6 +95,14 @@
     backupMessage = 'Settings reset to the defaults.';
     backupKind = 'good';
   }
+
+  const LAYOUT_FIELDS = [
+    { key: 'font', label: 'Font', options: LAYOUT_FONTS },
+    { key: 'size', label: 'Text size', options: LAYOUT_SIZES },
+    { key: 'spacing', label: 'Line spacing', options: LAYOUT_SPACINGS },
+    { key: 'margins', label: 'Margins', options: LAYOUT_MARGINS },
+    { key: 'pageNumbers', label: 'Page numbers', options: LAYOUT_PAGE_NUMBERS },
+  ] as const;
 
   const checkName = (id: string) => (id === 'any' ? 'Every check' : (CHECKS.find((c) => c.id === id)?.name ?? id));
 
@@ -193,6 +202,33 @@
             {/if}
           {/each}
         </select>
+        {#if check.id === 'submission-layout' && prefs.checks[check.id] === 'review'}
+          <div class="layout">
+            <label class="stack">
+              <span>Compare with</span>
+              <select bind:value={prefsState.prefs.submission.preset}>
+                <option value="standard">The usual standard</option>
+                <option value="custom">My own layout</option>
+              </select>
+            </label>
+            {#if prefs.submission.preset === 'standard'}
+              <p class="note">Times New Roman, 12 pt, double spacing, 2.5 cm (1 inch) margins and page numbers.</p>
+            {:else}
+              <div class="layout-grid">
+                {#each LAYOUT_FIELDS as field (field.key)}
+                  <label class="stack">
+                    <span>{field.label}</span>
+                    <select bind:value={prefsState.prefs.submission[field.key]}>
+                      {#each field.options as option (option.value)}<option value={option.value}>{option.label}</option>{/each}
+                    </select>
+                  </label>
+                {/each}
+              </div>
+              <p class="note">Set these to match the guidelines of the agent or publisher you’re sending to. Choose Don’t check for anything they don’t mention.</p>
+              <button type="button" class="link" onclick={() => (prefsState.prefs.submission = { ...STANDARD_LAYOUT, preset: 'custom' })}>Start again from the usual standard</button>
+            {/if}
+          </div>
+        {/if}
       </li>
     {/each}
   </ul>
@@ -269,6 +305,11 @@
   .check-text { display: grid; flex: 1 1 260px; }
   .check-name { font-weight: 600; }
   .checks select { flex: 0 0 auto; width: 220px; max-width: 100%; }
+  .layout { flex: 1 1 100%; display: grid; gap: 10px; padding: 12px 14px; background: var(--soft); border-radius: 12px; }
+  .layout p { margin: 0; }
+  .layout .link { justify-self: start; }
+  .layout-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .layout select { width: 100%; }
   .exceptions { list-style: none; padding: 0; margin: 0 0 8px; }
   .exceptions li { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
   code { font-size: 17px; font-family: 'Times New Roman', Times, serif; background: var(--soft); padding: 1px 6px; border-radius: 6px; }

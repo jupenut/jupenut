@@ -123,6 +123,27 @@ test.describe('settings', () => {
     await expect(page.getByRole('combobox', { name: 'Fonts' })).toHaveValue('ignore');
   });
 
+  test('submission layout: off by default, never automatic, and a custom layout is kept', async ({ page }) => {
+    await page.goto(`${APP}#settings`);
+    const check = page.getByRole('combobox', { name: 'Submission layout' });
+    await expect(check).toHaveValue('ignore');
+    expect(await check.locator('option').allTextContents()).toEqual(['Ask me', 'Ignore']);
+    await expect(page.getByRole('combobox', { name: 'Compare with' })).toHaveCount(0);
+    await check.selectOption('review');
+    await expect(page.locator('.layout').getByText('Times New Roman, 12 pt, double spacing')).toBeVisible();
+    await page.getByRole('combobox', { name: 'Compare with' }).selectOption('custom');
+    await page.getByRole('combobox', { name: 'Font', exact: true }).selectOption('Georgia');
+    await page.getByRole('combobox', { name: 'Margins' }).selectOption('any');
+    await settingsSaved(page, (p) => {
+      const layout = p.submission as Record<string, string>;
+      return layout.preset === 'custom' && layout.font === 'Georgia' && layout.margins === 'any';
+    });
+    await page.reload();
+    await expect(page.getByRole('combobox', { name: 'Font', exact: true })).toHaveValue('Georgia');
+    await expect(page.getByRole('combobox', { name: 'Margins' })).toHaveValue('any');
+    await expect(page.getByRole('combobox', { name: 'Text size' })).toHaveValue('12');
+  });
+
   test('checks that can’t correct on their own don’t offer it', async ({ page }) => {
     await page.goto(`${APP}#settings`);
     const options = await page.getByRole('combobox', { name: 'Unmatched quotes and brackets' }).locator('option').allTextContents();

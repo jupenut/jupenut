@@ -30,7 +30,8 @@ describe('tracked changes and comments (Word files)', () => {
 });
 
 describe('submission layout (Word files)', () => {
-  const body = (pPr: string, rPr = '<w:sz w:val="24"/>') =>
+  const TNR = '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>';
+  const body = (pPr: string, rPr = `${TNR}<w:sz w:val="24"/>`) =>
     Array.from({ length: 6 }, (_, i) => wpara(wrun(`Paragraph ${i + 1} of the story goes on for a while.`, rPr), pPr)).join('');
 
   it('is off by default', () => {
@@ -40,10 +41,10 @@ describe('submission layout (Word files)', () => {
   it('says what differs from the usual standard', async () => {
     const pPr = '<w:spacing w:line="240" w:lineRule="auto"/><w:ind w:firstLine="720"/>';
     const sect = '<w:pPr><w:sectPr><w:pgMar w:top="1134" w:bottom="1134" w:left="1134" w:right="1134"/></w:sectPr></w:pPr>';
-    const { manuscript } = await openDocx(await makeDocx({ body: body(pPr, '<w:sz w:val="22"/>') + `<w:p>${sect}</w:p>` }), 'a.docx');
+    const { manuscript } = await openDocx(await makeDocx({ body: body(pPr, '<w:rFonts w:ascii="Georgia" w:hAnsi="Georgia"/><w:sz w:val="22"/>') + `<w:p>${sect}</w:p>` }), 'a.docx');
     const found = findings('submission-layout', manuscript);
     expect(found).toHaveLength(1);
-    expect(found[0]!.message).toBe('Compared with the usual submission layout, the text is 11 pt (usually 12 pt), the line spacing is single (usually double), the margins are 2 cm (usually 2.5 cm) and there are no page numbers (usually in the header or footer). Agents and publishers each have their own guidelines, so check theirs first.');
+    expect(found[0]!.message).toBe('Compared with the usual submission layout, the font is Georgia (usually Times New Roman), the text is 11 pt (usually 12 pt), the line spacing is single (usually double), the margins are 2 cm (usually 2.5 cm) and there are no page numbers (usually in the header or footer). Agents and publishers each have their own guidelines, so check theirs first.');
   });
 
   it('is quiet when the layout matches', async () => {
@@ -61,5 +62,27 @@ describe('submission layout (Word files)', () => {
     expect(scanManuscript(manuscript, prefs).decisions.some((d) => d.finding.check === 'submission-layout')).toBe(false);
     prefs.checks['submission-layout'] = 'review';
     expect(scanManuscript(manuscript, prefs).decisions.some((d) => d.finding.check === 'submission-layout')).toBe(true);
+  });
+
+  it('compares with a custom layout, skipping anything set to don’t check', async () => {
+    const pPr = '<w:spacing w:line="360" w:lineRule="auto"/><w:ind w:firstLine="720"/>';
+    const sect = '<w:pPr><w:sectPr><w:pgMar w:top="1440" w:bottom="1440" w:left="1440" w:right="1440"/></w:sectPr></w:pPr>';
+    const { manuscript } = await openDocx(await makeDocx({ body: body(pPr, '<w:rFonts w:ascii="Georgia" w:hAnsi="Georgia"/><w:sz w:val="24"/>') + `<w:p>${sect}</w:p>` }), 'a.docx');
+    const prefs = defaultPreferences();
+    prefs.submission = { preset: 'custom', font: 'Georgia', size: '11', spacing: '2', margins: '3', pageNumbers: 'any' };
+    const found = findings('submission-layout', manuscript, prefs);
+    expect(found[0]!.message).toBe('Compared with your submission layout, the text is 12 pt (your layout: 11 pt), the line spacing is 1.5 lines (your layout: double) and the margins are 2.5 cm (your layout: 3 cm).');
+    prefs.submission = { preset: 'custom', font: 'Georgia', size: 'any', spacing: '1.5', margins: 'any', pageNumbers: 'any' };
+    expect(findings('submission-layout', manuscript, prefs)).toEqual([]);
+  });
+
+  it('keeps a custom layout through export and import, and repairs a damaged one', async () => {
+    const { validatePreferences } = await import('../../src/engine/prefs');
+    const custom = { preset: 'custom', font: 'Garamond', size: '11', spacing: '1.5', margins: '3.81', pageNumbers: 'any' };
+    expect(validatePreferences({ version: 1, submission: custom }).preferences.submission).toEqual(custom);
+    const broken = validatePreferences({ version: 1, submission: { preset: 'custom', font: 'Comic Sans', size: '99' } });
+    expect(broken.preferences.submission).toEqual({ preset: 'custom', font: 'Times New Roman', size: '12', spacing: '2', margins: '2.54', pageNumbers: 'required' });
+    expect(broken.warnings.join(' ')).toMatch(/submission layout/);
+    expect(validatePreferences({ version: 1 }).preferences.submission.preset).toBe('standard');
   });
 });
