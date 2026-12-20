@@ -14,6 +14,20 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.7.0',
+    date: '20 December 2026',
+    title: 'Seven new checks',
+    changes: [
+      'Dialogue punctuation: a full stop where a comma belongs before a speech tag (“I’m going.” she said), or a capital letter on the tag (“I’m going,” She said).',
+      'Repeated words, such as “the the”. Doubles that are often deliberate, like “had had” and “that that”, are left alone.',
+      'Words written two ways in one manuscript, such as e-mail and email, or OK and okay.',
+      'Stray spaces inside quotes, such as “ Hello”.',
+      'Invisible characters left over from copying text out of web pages and PDFs. They’re removed automatically, and show as ◊ in the excerpts.',
+      'Word files: tracked changes and comments still in the file are pointed out, so they don’t go out by mistake.',
+      'Word files: an optional Submission layout check compares your file with the usual standard (12 pt, double spacing, 2.5 cm margins, page numbers). It’s off until you switch it on under Settings, because agents and publishers each have their own guidelines.',
+    ],
+  },
+  {
     version: '1.6.0',
     date: '20 December 2026',
     title: 'Semicolons',

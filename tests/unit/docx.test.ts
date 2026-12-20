@@ -149,7 +149,8 @@ describe('saving corrections into Word files', () => {
     const bytes = await makeDocx({ body: para(run('Kept ') + `<w:ins w:id="1" w:author="A"><w:r><w:t>"inserted"</w:t></w:r></w:ins>`) });
     const { result } = await correctAll(bytes);
     expect(result.decisions.filter((d) => d.outcome === 'corrected')).toEqual([]);
-    expect(result.decisions[0]!.finding.message).toMatch(/can’t be changed automatically/);
+    expect(result.decisions.find((d) => d.finding.check === 'straight-quotes')!.finding.message).toMatch(/can’t be changed automatically/);
+    expect(result.decisions.find((d) => d.finding.check === 'leftover-markup')!.finding.message).toMatch(/a tracked change in the Word file/);
   });
 
   it('leaves every untouched part of the file byte for byte identical', async () => {

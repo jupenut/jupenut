@@ -18,6 +18,7 @@ export const CHECKS: readonly CheckInfo[] = [
   { id: 'straight-quotes', name: 'Straight quotes', defaultMode: 'auto', allowAuto: true, safeguard: 'Only certain cases are corrected automatically; anything ambiguous goes to review.' },
   { id: 'straight-apostrophes', name: 'Straight apostrophes', defaultMode: 'auto', allowAuto: true, safeguard: 'Known elisions are recognised; possessives in single-quote dialogue go to review.' },
   { id: 'wrong-way-apostrophes', name: 'Wrong-way apostrophes', defaultMode: 'auto', allowAuto: true, safeguard: 'Only known elisions such as ’tis and ’em are corrected automatically.' },
+  { id: 'invisible-characters', name: 'Invisible characters', defaultMode: 'auto', allowAuto: true, safeguard: 'Only characters that never show on the page, such as zero-width spaces. Optional hyphens in Word files, and direction marks in right-to-left text, are left alone.' },
   { id: 'three-full-stops', name: 'Three full stops', defaultMode: 'auto', allowAuto: true, safeguard: 'Follows your ellipsis setting; four dots go to review.' },
   { id: 'dash-spacing', name: 'Dash spacing', defaultMode: 'auto', allowAuto: true, safeguard: 'Follows your dash setting; dashes ending interrupted speech are left alone.' },
   { id: 'mixed-dashes', name: 'Mixed dashes', defaultMode: 'review', allowAuto: true, safeguard: 'Number ranges and hyphenated words are excluded.' },
@@ -25,6 +26,9 @@ export const CHECKS: readonly CheckInfo[] = [
   { id: 'missing-space', name: 'Missing space after punctuation', defaultMode: 'review', allowAuto: true, safeguard: 'Decimals, times, initials, abbreviations and web addresses are excluded.' },
   { id: 'space-before-punctuation', name: 'Space before punctuation', defaultMode: 'auto', allowAuto: true, safeguard: 'Automatic for commas and full stops only; spaces before opening quotes, dashes and ellipses are excluded.' },
   { id: 'semicolons', name: 'Semicolons', defaultMode: 'review', allowAuto: false, safeguard: 'Only a semicolon before which, who, whom, whose, because, although or whereas. ; and and ; but are left alone, and so are questions.' },
+  { id: 'quote-spaces', name: 'Spaces inside quotes', defaultMode: 'review', allowAuto: true, safeguard: 'Curly quotes only. Apostrophes such as ’em and ’n’ are recognised.' },
+  { id: 'dialogue-punctuation', name: 'Dialogue punctuation', defaultMode: 'review', allowAuto: false, safeguard: 'Only before a clear speech tag, such as she said or asked Tom. Question and exclamation marks are left alone, and so is “Fine.” She laughed.' },
+  { id: 'repeated-words', name: 'Repeated words', defaultMode: 'review', allowAuto: false, safeguard: 'Doubles that are often deliberate (had had, that that, no no, very very) and names such as Bora Bora are left alone.' },
   { id: 'unmatched-pairs', name: 'Unmatched quotes and brackets', defaultMode: 'review', allowAuto: false, safeguard: 'Speech running over several paragraphs is recognised.' },
   { id: 'trailing-spaces', name: 'Trailing spaces', defaultMode: 'auto', allowAuto: true, safeguard: 'Only plain spaces at the end of a paragraph.' },
   { id: 'double-spaces', name: 'Double spaces', defaultMode: 'auto', allowAuto: true, safeguard: 'Spaces at the start of a paragraph are left to the indent check.' },
@@ -38,7 +42,10 @@ export const CHECKS: readonly CheckInfo[] = [
   { id: 'scene-breaks', name: 'Scene breaks', defaultMode: 'review', allowAuto: true, safeguard: 'Changed to your marker only when you switch that on under House style.' },
   { id: 'chapter-numbering', name: 'Chapter numbering', defaultMode: 'review', allowAuto: true, safeguard: 'Reads 12, Twelve and XII.' },
   { id: 'spelling', name: 'British and American spelling', defaultMode: 'review', allowAuto: false, safeguard: 'Off until you choose a spelling under House style. Only flags words the other variety spells differently for every meaning, so tire, check and program aren’t flagged. Names are skipped.' },
+  { id: 'two-ways', name: 'Words written two ways', defaultMode: 'review', allowAuto: false, safeguard: 'Only a word hyphenated in one place and joined up in another (e-mail and email), or OK and okay. Pairs that mean different things, such as re-cover and recover, are left alone.' },
   { id: 'page-breaks', name: 'Page breaks', defaultMode: 'review', allowAuto: false, safeguard: 'Section breaks are never removed.' },
+  { id: 'leftover-markup', name: 'Tracked changes and comments', defaultMode: 'review', allowAuto: false, safeguard: 'Word files only. Never removes anything: it tells you where they are, so you can deal with them in Word.' },
+  { id: 'submission-layout', name: 'Submission layout', defaultMode: 'ignore', allowAuto: false, safeguard: 'Off until you switch it on. Word files only. Compares with the usual standard (12 pt, double spacing, 2.5 cm margins, page numbers). Agents and publishers vary, so check their guidelines.' },
 ];
 
 export type DialogueStyle = 'double' | 'single';

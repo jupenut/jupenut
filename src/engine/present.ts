@@ -63,7 +63,9 @@ export interface Snippet {
 
 /** Shows spaces, tabs and non-breaking spaces so a spacing fix can be seen. */
 export function visible(text: string): string {
-  return text.replace(/ /g, '·').replace(/\t/g, '→').replace(/\u00a0/g, '°').replace(/\n/g, '↵');
+  return text
+    .replace(/ /g, '·').replace(/\t/g, '→').replace(/\u00a0/g, '°').replace(/\n/g, '↵')
+    .replace(/[\u200b\u2060\ufeff\u00ad\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '◊');
 }
 
 export function snippet(text: string, finding: Finding, room = 40): Snippet {

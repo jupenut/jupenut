@@ -58,6 +58,9 @@ export interface Paragraph {
   noteNumber?: number;
   /** Holds a Word section break, so it must never be removed. */
   sectionBreak?: boolean;
+  /** Word files: tracked changes and comments still in this paragraph. */
+  tracked?: number;
+  comments?: number;
   runs: Run[];
 }
 
@@ -81,6 +84,15 @@ export interface Manuscript {
     spaceBefore: boolean;
   };
   notes: ImportNote[];
+  /** Word files: the page layout, for the submission layout check. */
+  page?: PageLayout;
+}
+
+export interface PageLayout {
+  /** Margins in points, or null when the file doesn't say. */
+  margins: { top: number; bottom: number; left: number; right: number } | null;
+  /** A page number field in a header or footer. */
+  pageNumbers: boolean;
 }
 
 export function paragraphText(paragraph: Paragraph): string {

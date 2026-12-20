@@ -10,12 +10,16 @@ import { doubleSpaces, tabIndents, trailingSpaces } from './spaces';
 import { alignment, blankParagraphs, firstLineIndent, fonts, paragraphSpacing } from './layout';
 import { chapterHeadings, chapterNumbering, pageBreaks, sceneBreaks } from './structure';
 import { spelling } from './spelling';
+import { invisibleCharacters, quoteSpaces, repeatedWords, twoWays } from './words';
+import { dialoguePunctuation } from './dialogue';
+import { leftoverMarkup, submissionLayout } from './submission';
 import { CHECKS } from '../prefs';
 
 export const ALL_CHECKS: readonly Check[] = [
   straightQuotes,
   straightApostrophes,
   wrongWayApostrophes,
+  invisibleCharacters,
   threeFullStops,
   dashSpacing,
   mixedDashes,
@@ -23,6 +27,9 @@ export const ALL_CHECKS: readonly Check[] = [
   missingSpace,
   spaceBeforePunctuation,
   semicolons,
+  quoteSpaces,
+  dialoguePunctuation,
+  repeatedWords,
   unmatchedPairs,
   trailingSpaces,
   doubleSpaces,
@@ -36,7 +43,10 @@ export const ALL_CHECKS: readonly Check[] = [
   sceneBreaks,
   chapterNumbering,
   spelling,
+  twoWays,
   pageBreaks,
+  leftoverMarkup,
+  submissionLayout,
 ];
 
 // Every check in the settings has an implementation, and the other way round.
