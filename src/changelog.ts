@@ -14,6 +14,13 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.4.1',
+    date: '20 December 2026',
+    changes: [
+      'Show in text is easier to spot, especially with reduced motion: the line gets a bar in the margin, an arrow points to the change, and the old and new characters are boxed in red and green.',
+    ],
+  },
+  {
     version: '1.4.0',
     date: '20 December 2026',
     title: 'Simpler results',

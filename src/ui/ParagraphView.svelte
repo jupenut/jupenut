@@ -87,12 +87,16 @@
   .note { font-size: 10pt; border-left: 2px solid #ccc; padding-left: 8px; }
   .note-label { font-family: -apple-system, system-ui, sans-serif; font-size: 11px; color: #777; margin-right: 4px; }
   /* Show in text: the paragraph is lit, and the changed characters flash between old and new. */
-  .lit { background: color-mix(in srgb, var(--accent) 10%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 10%, transparent); border-radius: 2px; }
+  /* The paragraph: tinted, with a bar in the margin, so it stands out on a pale page. */
+  .lit { background: color-mix(in srgb, var(--accent) 9%, transparent); box-shadow: -12px 0 0 0 var(--accent), 0 0 0 6px color-mix(in srgb, var(--accent) 9%, transparent); border-radius: 2px; }
+  /* The spot: a pointer above it, and strong outlines, whether flashing, side by side or settled. */
+  .flash { position: relative; }
+  .flash::before { content: '▼'; position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); color: var(--accent); font: 700 14px/1 -apple-system, system-ui, sans-serif; pointer-events: none; }
   .flash .old { background: #f6d7d4; color: #7a1d16; outline: 2px solid #c0392b; border-radius: 2px; padding: 0 2px; }
   .flash .new { background: #d6efe2; color: #0f5132; outline: 2px solid #1e8449; border-radius: 2px; padding: 0 2px; }
-  .flash .old.settled { background: none; color: inherit; }
-  .flash .new.settled { outline: none; }
-  .flash del { background: #f6d7d4; color: #7a1d16; padding: 0 1px; }
-  .flash ins { background: #d6efe2; color: #0f5132; text-decoration: none; padding: 0 1px; }
+  .flash .old.settled { background: none; color: inherit; outline-color: var(--accent); }
+  .flash .new.settled { outline-color: color-mix(in srgb, #1e8449 60%, transparent); }
+  .flash del { background: #f6d7d4; color: #7a1d16; outline: 2px solid #c0392b; border-radius: 2px; padding: 0 2px; margin-right: 4px; }
+  .flash ins { background: #d6efe2; color: #0f5132; outline: 2px solid #1e8449; border-radius: 2px; text-decoration: none; padding: 0 2px; }
   .rule { border: 0; border-top: 1px solid #999; margin: 12pt 20%; }
 </style>
