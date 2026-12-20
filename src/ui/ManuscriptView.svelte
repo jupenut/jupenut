@@ -400,6 +400,9 @@
       {/if}
     </div>
     {#if scan}
+      <p class="note under">The text below, and anything you copy or save, includes every correction that’s switched on. Undo any of them under Corrections.</p>
+    {/if}
+    {#if scan}
       <!-- What each of these does is spelt out underneath, so nobody has to guess. -->
       <div class="endings">
         <div class="ending">
@@ -442,8 +445,6 @@
       <p class="note">To change the words themselves, edit the file in Word or Google Docs and open it again.</p>
     {:else if !copyFailed && !scan}
       <p class="note">Before checking you can make light edits: tap a paragraph to change its words. Formatting on the words you don’t change stays exactly as it was.</p>
-    {:else if scan}
-      <p class="note">The text below, and anything you copy or save, includes every correction that’s switched on. Undo any of them under Corrections.</p>
     {/if}
   </div>
 
@@ -511,6 +512,7 @@
 </section>
 
 <style>
+  .note.under { margin: 8px 0 0; }
   .endings { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 12px; }
   .ending { display: grid; gap: 4px; justify-items: start; }
   .ending .hint { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
