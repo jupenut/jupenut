@@ -67,7 +67,7 @@
   <h2 id="checks-heading">What it checks</h2>
   <ul>
     <li><strong>Quotes and apostrophes:</strong> straight quotes and apostrophes, apostrophes facing the wrong way (’tis, rock ’n’ roll), and quotes or brackets that are opened but never closed.</li>
-    <li><strong>Punctuation:</strong> three full stops instead of an ellipsis, dash spacing, a mix of dash styles, doubled punctuation, a missing space after punctuation and a stray space before it.</li>
+    <li><strong>Punctuation:</strong> three full stops instead of an ellipsis, dash spacing, a mix of dash styles, doubled punctuation, a missing space after punctuation, a stray space before it, and a semicolon where a comma belongs.</li>
     <li><strong>Spaces:</strong> double spaces, spaces at the end of a paragraph, tabs or spaces used as indents, and blank paragraphs.</li>
     <li><strong>Layout:</strong> paragraph spacing, first-line indents, alignment and fonts, compared with the rest of your manuscript.</li>
     <li><strong>Structure:</strong> chapter headings, chapter numbering, scene breaks and page breaks.</li>

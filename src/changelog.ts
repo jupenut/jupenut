@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.6.0',
+    date: '20 December 2026',
+    title: 'Semicolons',
+    changes: [
+      'A new check, Semicolons, asks about a semicolon before which, who, because, although and similar words, where a comma is usually meant (“She left early; which annoyed him”). It only ever asks, and you can switch it off under Settings.',
+      'Semicolons before and or but are left alone: they’re correct, and many classic novels are full of them.',
+    ],
+  },
+  {
     version: '1.5.1',
     date: '20 December 2026',
     changes: [
