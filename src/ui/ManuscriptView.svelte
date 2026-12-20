@@ -198,7 +198,7 @@
 
   function finish(): void {
     const kept = wordFile ? 'Save the corrected Word file first if you haven’t.' : 'Copy the text first if you haven’t.';
-    if (confirm(`Finish with this text? ${kept} The text and its history are cleared from this device.`)) onclear();
+    if (confirm(`Finish and clear? ${kept} The text and its check are removed from this device.`)) onclear();
   }
 
   async function saveWord(): Promise<void> {
@@ -211,7 +211,7 @@
   }
 
   function backToEditing(): void {
-    if (!confirm(wordFile ? 'Start the review again? Your decisions are cleared; checking again redoes the automatic corrections.' : 'Go back to editing? Your decisions and the corrections are cleared; checking again redoes the automatic ones.')) return;
+    if (!confirm(wordFile ? 'Discard this check and start again? The corrections and your decisions are cleared; checking again redoes the automatic corrections.' : 'Discard this check and go back to editing? The corrections and your decisions are cleared; checking again redoes the automatic ones.')) return;
     scan = null;
     session = null;
     page = 0;
@@ -395,12 +395,23 @@
       {#if scan}
         <button type="button" class="secondary" onclick={() => saveReport('csv')}>Report (spreadsheet)</button>
         <button type="button" class="secondary" onclick={() => saveReport('html')}>Report (web page)</button>
-        <button type="button" class="secondary" onclick={backToEditing}>{wordFile ? 'Start the review again' : 'Back to editing'}</button>
-        <button type="button" class="secondary" onclick={finish}>Finish</button>
       {:else}
         <button type="button" class="secondary" onclick={clear} disabled={checking}>Start again</button>
       {/if}
     </div>
+    {#if scan}
+      <!-- What each of these does is spelt out underneath, so nobody has to guess. -->
+      <div class="endings">
+        <div class="ending">
+          <button type="button" class="secondary" onclick={backToEditing}>{wordFile ? 'Discard check and start again' : 'Discard check and edit'}</button>
+          <p class="hint">{wordFile ? 'Clears the corrections and your decisions, so you can check the file again from the start.' : 'Clears the corrections and your decisions, and takes you back to your text as you pasted it, to edit and check again.'}</p>
+        </div>
+        <div class="ending">
+          <button type="button" class="secondary" onclick={finish}>Finish and clear</button>
+          <p class="hint">{wordFile ? 'Removes this file and its check from this device. Save the corrected Word file first.' : 'Removes this text and its check from this device. Copy the corrected text first.'}</p>
+        </div>
+      </div>
+    {/if}
     {#if checking}
       <div class="progress" role="progressbar" aria-label="Checking" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(checkProgress * 100)}>
         <i style={`width:${Math.round(checkProgress * 100)}%`}></i>
@@ -500,6 +511,9 @@
 </section>
 
 <style>
+  .endings { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 12px; }
+  .ending { display: grid; gap: 4px; justify-items: start; }
+  .ending .hint { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
   .changed { border: 2px solid var(--accent); border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; background: var(--soft); }
   .changed p { margin: 0 0 8px; font-weight: 600; }
   .spot-bar {

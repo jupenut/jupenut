@@ -110,7 +110,7 @@ test('reports download as a spreadsheet and a web page', async ({ page }) => {
 test('Finish clears the text and returns to the start', async ({ page }) => {
   await pasteAndCheck(page, ['Two  spaces.']);
   page.once('dialog', (d) => d.accept());
-  await page.getByRole('button', { name: 'Finish' }).click();
+  await page.getByRole('button', { name: 'Finish and clear' }).click();
   await expect(page.getByRole('heading', { name: 'Check your writing' })).toBeVisible();
 });
 

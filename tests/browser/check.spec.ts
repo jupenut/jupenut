@@ -73,7 +73,7 @@ test('going back to editing sets the corrections aside', async ({ page }) => {
   await page.getByRole('button', { name: 'Check this text' }).click();
   await expect(page.locator('.sheet')).toContainText('Two spaces.');
   page.once('dialog', (d) => d.accept());
-  await page.getByRole('button', { name: 'Back to editing' }).click();
+  await page.getByRole('button', { name: 'Discard check and edit' }).click();
   await expect(page.getByRole('button', { name: 'Check this text' })).toBeVisible();
   await expect(page.locator('.sheet')).toContainText('Two  spaces.');
 });
