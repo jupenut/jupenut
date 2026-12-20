@@ -169,7 +169,7 @@ export const semicolons: Check = {
         if (clause.trimEnd().endsWith('?')) continue;
         if (/^\s*who\s+(knows|cares)\b/iu.test(rest)) continue;
         findings.push(textFinding('semicolons', p, start, start + 1, 'probable',
-          `A semicolon before ‘${word.toLowerCase()}’. A comma is usually meant: what follows a semicolon should be able to stand as a sentence on its own.`, ','));
+          `A semicolon before ‘${word.toLowerCase()}’. This is usually a comma: what follows a semicolon should be able to stand as a sentence on its own.`, ','));
       }
     });
     return findings;
