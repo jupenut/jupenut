@@ -47,7 +47,7 @@
   <ol>
     <li>Copy your text from Google Docs, Word or Pages and paste it into the box on the start screen. Italics, indents and spacing come with it.</li>
     <li>Tap <strong>Check this text</strong> and go through anything it asks you about.</li>
-    <li>Tap <strong>Copy with formatting</strong> and paste the result where you want it, ideally into a new document first so you can compare.</li>
+    <li>Tap <strong>Copy with formatting</strong> and paste the result where you want it, ideally into a new document first so you can compare. Or tap <strong>Save as Word file</strong> to get a .docx with your formatting, which Word, Google Docs and Pages can all open.</li>
   </ol>
 </section>
 
