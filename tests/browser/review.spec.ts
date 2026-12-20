@@ -96,7 +96,7 @@ test('reports download as a spreadsheet and a web page', async ({ page }) => {
   const csvPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'List of changes (spreadsheet)' }).click();
   const csv = await csvPromise;
-  expect(csv.suggestedFilename()).toMatch(/^Pasted-text-report-\d{4}-\d{2}-\d{2}\.csv$/);
+  expect(csv.suggestedFilename()).toMatch(/^Pasted-text-changes-\d{4}-\d{2}-\d{2}\.csv$/);
   const csvText = readFileSync(await csv.path(), 'utf8');
   expect(csvText).toContain('"Straight quotes","Paragraph 1","Corrected automatically"');
   expect(csvText).toContain('"Repeated punctuation","Paragraph 2","Not reviewed"');
