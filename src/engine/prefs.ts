@@ -42,6 +42,7 @@ export const CHECKS: readonly CheckInfo[] = [
   { id: 'scene-breaks', name: 'Scene breaks', defaultMode: 'review', allowAuto: true, safeguard: 'Changed to your marker only when you switch that on under House style.' },
   { id: 'chapter-numbering', name: 'Chapter numbering', defaultMode: 'review', allowAuto: true, safeguard: 'Reads 12, Twelve and XII.' },
   { id: 'spelling', name: 'British and American spelling', defaultMode: 'review', allowAuto: false, safeguard: 'Off until you choose a spelling under House style. Only flags words the other variety spells differently for every meaning, so tire, check and program aren’t flagged. Names are skipped.' },
+  { id: 'contractions', name: 'Contractions', defaultMode: 'review', allowAuto: false, safeguard: 'Off until you choose under Contractions above. Never suggests a contraction where one can’t go, such as at the end of a sentence (“I know who he is.”) or for had and have meaning owning something.' },
   { id: 'two-ways', name: 'Words written two ways', defaultMode: 'review', allowAuto: false, safeguard: 'Only a word hyphenated in one place and joined up in another (e-mail and email), or OK and okay. Pairs that mean different things, such as re-cover and recover, are left alone.' },
   { id: 'page-breaks', name: 'Page breaks', defaultMode: 'review', allowAuto: false, safeguard: 'Section breaks are never removed.' },
   { id: 'leftover-markup', name: 'Tracked changes and comments', defaultMode: 'review', allowAuto: false, safeguard: 'Word files only. Never removes anything: it tells you where they are, so you can deal with them in Word.' },
@@ -72,6 +73,8 @@ export interface Preferences {
   exceptions: PermanentException[];
   /** What the Submission layout check compares with. */
   submission: SubmissionLayout;
+  /** Contractions: what to suggest in narration and in dialogue. */
+  contractions: ContractionPrefs;
   ui: {
     installGuideDismissed: boolean;
   };
@@ -156,6 +159,23 @@ export function activeLayout(layout: SubmissionLayout): SubmissionLayout {
   return layout.preset === 'standard' ? STANDARD_LAYOUT : layout;
 }
 
+// ---------- Contractions ----------
+
+export type ContractionStyle = 'off' | 'prefer' | 'avoid';
+
+export interface ContractionPrefs {
+  narration: ContractionStyle;
+  dialogue: ContractionStyle;
+  /** Characters who never use contractions: their tagged dialogue is checked as Avoid. */
+  formal: string[];
+}
+
+export const CONTRACTION_OPTIONS: ReadonlyArray<{ value: ContractionStyle; label: string }> = [
+  { value: 'off', label: 'Don’t check' },
+  { value: 'prefer', label: 'Prefer contractions (he’s, don’t)' },
+  { value: 'avoid', label: 'Avoid contractions (he is, do not)' },
+];
+
 export const SCENE_BREAK_MARKERS = ['* * *', '***', '#', '⁂', '~'] as const;
 
 export function defaultPreferences(_language = 'en-GB'): Preferences {
@@ -172,8 +192,28 @@ export function defaultPreferences(_language = 'en-GB'): Preferences {
     checks,
     exceptions: [],
     submission: { ...STANDARD_LAYOUT },
+    contractions: { narration: 'off', dialogue: 'off', formal: [] },
     ui: { installGuideDismissed: false },
   };
+}
+
+function validContractions(input: unknown, warnings: string[]): ContractionPrefs {
+  const result: ContractionPrefs = { narration: 'off', dialogue: 'off', formal: [] };
+  if (!input || typeof input !== 'object') return result;
+  const raw = input as Record<string, unknown>;
+  const styles = ['off', 'prefer', 'avoid'] as const;
+  for (const key of ['narration', 'dialogue'] as const) {
+    result[key] = oneOf(raw[key], styles, 'off');
+    if (raw[key] !== undefined && raw[key] !== result[key]) warnings.push('A contractions setting wasn’t recognised, so it’s set to Don’t check.');
+  }
+  if (Array.isArray(raw.formal)) {
+    for (const name of raw.formal) {
+      if (typeof name !== 'string') continue;
+      const clean = name.trim().replace(/\s+/g, ' ');
+      if (clean && clean.length <= 60 && result.formal.length < 50 && !result.formal.some((n) => n.toLowerCase() === clean.toLowerCase())) result.formal.push(clean);
+    }
+  }
+  return result;
 }
 
 function validLayout(input: unknown, warnings: string[]): SubmissionLayout {
@@ -272,6 +312,7 @@ export function validatePreferences(input: unknown, language = 'en-GB'): Validat
       checks,
       exceptions,
       submission: validLayout(raw.submission, warnings),
+      contractions: validContractions(raw.contractions, warnings),
       ui: { installGuideDismissed: ui.installGuideDismissed === true },
     },
     warnings,

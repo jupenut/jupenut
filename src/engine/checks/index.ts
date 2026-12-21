@@ -12,6 +12,7 @@ import { chapterHeadings, chapterNumbering, pageBreaks, sceneBreaks } from './st
 import { spelling } from './spelling';
 import { invisibleCharacters, quoteSpaces, repeatedWords, twoWays } from './words';
 import { dialoguePunctuation } from './dialogue';
+import { contractions } from './contractions';
 import { leftoverMarkup, submissionLayout } from './submission';
 import { CHECKS } from '../prefs';
 
@@ -43,6 +44,7 @@ export const ALL_CHECKS: readonly Check[] = [
   sceneBreaks,
   chapterNumbering,
   spelling,
+  contractions,
   twoWays,
   pageBreaks,
   leftoverMarkup,

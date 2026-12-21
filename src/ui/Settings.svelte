@@ -1,7 +1,7 @@
 <script lang="ts">
   import {
     CHECKS, DASH_OPTIONS, DIALOGUE_OPTIONS, ELLIPSIS_OPTIONS, SCENE_BREAK_MARKERS, SPELLING_OPTIONS,
-    LAYOUT_FONTS, LAYOUT_MARGINS, LAYOUT_PAGE_NUMBERS, LAYOUT_SIZES, LAYOUT_SPACINGS, STANDARD_LAYOUT,
+    CONTRACTION_OPTIONS, LAYOUT_FONTS, LAYOUT_MARGINS, LAYOUT_PAGE_NUMBERS, LAYOUT_SIZES, LAYOUT_SPACINGS, STANDARD_LAYOUT,
     defaultPreferences, exportPreferences, importPreferences, preferencesFileName, ImportError, type CheckMode,
   } from '../engine/prefs';
   import { prefsState, replacePreferences } from '../lib/prefs-state.svelte';
@@ -50,6 +50,18 @@
     }
     newException = '';
   }
+
+  let newFormal = $state('');
+  function addFormal(event: SubmitEvent): void {
+    event.preventDefault();
+    const name = newFormal.trim().replace(/\s+/g, ' ');
+    if (name && name.length <= 60 && !prefs.contractions.formal.some((n) => n.toLowerCase() === name.toLowerCase())) {
+      prefsState.prefs.contractions.formal.push(name);
+    }
+    newFormal = '';
+  }
+  const contractionsOn = $derived(prefs.contractions.narration !== 'off' || prefs.contractions.dialogue !== 'off' || prefs.contractions.formal.length > 0);
+  const quoteNote = $derived(prefs.dialogueStyle === 'single' && (prefs.contractions.narration !== prefs.contractions.dialogue || prefs.contractions.formal.length > 0));
 
   function removeException(index: number): void {
     prefsState.prefs.exceptions.splice(index, 1);
@@ -165,6 +177,49 @@
       </label>
     {/each}
     <p class="note">Spellings from the other variety come to you for review; nothing is changed on its own. If you use one on purpose, tap Ignore for that place, or Always ignore for the word everywhere.</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>Contractions</legend>
+    <div class="pair">
+      <label class="stack">
+        <span>In narration</span>
+        <select bind:value={prefsState.prefs.contractions.narration}>
+          {#each CONTRACTION_OPTIONS as option (option.value)}<option value={option.value}>{option.label}</option>{/each}
+        </select>
+      </label>
+      <label class="stack">
+        <span>In dialogue</span>
+        <select bind:value={prefsState.prefs.contractions.dialogue}>
+          {#each CONTRACTION_OPTIONS as option (option.value)}<option value={option.value}>{option.label}</option>{/each}
+        </select>
+      </label>
+    </div>
+    {#if contractionsOn}
+      <p class="note">Anything you choose here only ever asks. A full form can be deliberate, for emphasis or a formal character, so tap Ignore where it is.</p>
+    {/if}
+    {#if quoteNote}
+      <p class="note caution" role="note">You use single quotes for dialogue. Telling dialogue from narration is less reliable with them, because the closing quote is the same mark as an apostrophe. Expect the odd wrong suggestion.</p>
+    {/if}
+    <p class="sub">Characters who never use contractions</p>
+    <p class="note">Their dialogue is checked as Avoid contractions whenever the speech tag names them (“said Rumbold”, “Sir Horace replied”). Lines tagged “he said”, or not tagged, can’t be traced to them.</p>
+    {#if prefs.contractions.formal.length}
+      <ul class="exceptions">
+        {#each prefs.contractions.formal as name, i (name)}
+          <li>
+            <span>{name}</span>
+            <button type="button" class="link" onclick={() => prefsState.prefs.contractions.formal.splice(i, 1)} aria-label={`Remove ${name}`}>Remove</button>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+    <form class="row" onsubmit={addFormal}>
+      <label class="stack grow">
+        <span>Character’s name</span>
+        <input type="text" bind:value={newFormal} maxlength="60" autocomplete="off" spellcheck="false" />
+      </label>
+      <button type="submit" class="secondary" disabled={!newFormal.trim()}>Add name</button>
+    </form>
   </fieldset>
 
   <fieldset>
@@ -305,6 +360,10 @@
   .check-text { display: grid; flex: 1 1 260px; }
   .check-name { font-weight: 600; }
   .checks select { flex: 0 0 auto; width: 220px; max-width: 100%; }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 8px; }
+  .pair select { width: 100%; }
+  .sub { font-weight: 600; margin: 14px 0 2px; }
+  .caution { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--ink, inherit); padding: 8px 12px; border-radius: 10px; }
   .layout { flex: 1 1 100%; display: grid; gap: 10px; padding: 12px 14px; background: var(--soft); border-radius: 12px; }
   .layout p { margin: 0; }
   .layout .link { justify-self: start; }
