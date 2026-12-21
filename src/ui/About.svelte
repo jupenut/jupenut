@@ -74,6 +74,7 @@
     <li><strong>Layout:</strong> paragraph spacing, first-line indents, alignment and fonts, compared with the rest of your manuscript.</li>
     <li><strong>Structure:</strong> chapter headings, chapter numbering, scene breaks and page breaks.</li>
     <li><strong>Spelling (optional):</strong> American spellings in British English, or the other way round. Choose under Settings &gt; Spelling.</li>
+    <li><strong>Contractions (optional):</strong> he is where you want he’s, or the other way round, set separately for narration and dialogue. You can also list characters who never use contractions. Choose under Settings &gt; Contractions.</li>
     <li><strong>Word files:</strong> tracked changes and comments still in the file, so they don’t go out by mistake. There’s also a <strong>Submission layout</strong> check (off until you switch it on under Settings). It compares your file with the usual standard of Times New Roman, 12 pt, double spacing, 2.5 cm margins and page numbers, or with your own choice of font, size, spacing and margins. It only ever asks, and never changes your layout.</li>
   </ul>
   <p>Under Settings you can choose your house style (dialogue quotes, dashes, ellipses, scene break marker and spelling) and set each check to correct automatically, ask you, or be ignored. Use <strong>Export preferences</strong> to keep a copy of your settings or move them to another device.</p>

@@ -5,8 +5,8 @@ import {
 
 describe('preferences', () => {
   it('has the 21 planned checks plus wrong-way apostrophes, with unique ids', () => {
-    expect(CHECKS).toHaveLength(31);
-    expect(new Set(CHECKS.map((c) => c.id)).size).toBe(31);
+    expect(CHECKS).toHaveLength(32);
+    expect(new Set(CHECKS.map((c) => c.id)).size).toBe(32);
   });
 
   it('defaults to double quotes for dialogue', () => {

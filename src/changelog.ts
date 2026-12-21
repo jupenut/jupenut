@@ -14,6 +14,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.9.0',
+    date: '21 December 2026',
+    title: 'Contractions',
+    changes: [
+      'A new Contractions check, off until you choose. Under Settings > Contractions, pick Prefer contractions (he’s, don’t) or Avoid contractions (he is, do not), separately for narration and dialogue.',
+      'It never suggests a contraction where one can’t go, such as at the end of a sentence (“I know who he is.”) or for had and have meaning owning something (“They had dinner”).',
+      'You can list characters who never use contractions. Their dialogue is checked as Avoid contractions whenever the speech tag names them, so a slip is caught even when everyone else contracts.',
+      'It only ever asks. If you use single quotes for dialogue, Settings explains that telling dialogue from narration is less reliable.',
+    ],
+  },
+  {
     version: '1.8.0',
     date: '20 December 2026',
     title: 'Your own submission layout',

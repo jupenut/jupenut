@@ -144,6 +144,33 @@ test.describe('settings', () => {
     await expect(page.getByRole('combobox', { name: 'Text size' })).toHaveValue('12');
   });
 
+  test('contractions: narration, dialogue and formal characters are kept, with a note for single quotes', async ({ page }) => {
+    await page.goto(`${APP}#settings`);
+    await expect(page.getByRole('combobox', { name: 'In narration' })).toHaveValue('off');
+    await page.getByRole('combobox', { name: 'In narration' }).selectOption('prefer');
+    await page.getByRole('combobox', { name: 'In dialogue' }).selectOption('prefer');
+    await page.getByLabel('Character’s name').fill('Rumbold');
+    await page.getByRole('button', { name: 'Add name' }).click();
+    await expect(page.getByRole('button', { name: 'Remove Rumbold' })).toBeVisible();
+    const note = page.getByText('You use single quotes for dialogue.');
+    await page.getByLabel('Double quotes').check();
+    await expect(note).toHaveCount(0);
+    await page.getByLabel('Single quotes').check();
+    await expect(note).toBeVisible();
+    await settingsSaved(page, (p) => {
+      const c = p.contractions as { narration: string; dialogue: string; formal: string[] };
+      return c.narration === 'prefer' && c.dialogue === 'prefer' && c.formal.join() === 'Rumbold' && p.dialogueStyle === 'single';
+    });
+    await page.reload();
+    await expect(page.getByRole('combobox', { name: 'In narration' })).toHaveValue('prefer');
+    await expect(page.getByRole('button', { name: 'Remove Rumbold' })).toBeVisible();
+    await page.getByRole('button', { name: 'Remove Rumbold' }).click();
+    await page.getByRole('combobox', { name: 'In dialogue' }).selectOption('off');
+    await expect(note).toBeVisible();
+    await page.getByRole('combobox', { name: 'In narration' }).selectOption('off');
+    await expect(note).toHaveCount(0);
+  });
+
   test('checks that can’t correct on their own don’t offer it', async ({ page }) => {
     await page.goto(`${APP}#settings`);
     const options = await page.getByRole('combobox', { name: 'Unmatched quotes and brackets' }).locator('option').allTextContents();
