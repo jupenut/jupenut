@@ -14,6 +14,18 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.10.0',
+    date: '24 December 2026',
+    title: 'Repetition',
+    changes: [
+      'A new Repetition tab, next to Review and Corrections. It lists words you use much more often than in everyday English, and the same word twice close together (within 50 words, which you can change under Settings).',
+      'Add your own words to watch under Settings > Repetition, such as gaze or tightened. Every form counts, so gaze also finds gazed and gazing.',
+      'Tap a word to see each place it’s used, and Show in text to go straight there.',
+      'Everyday words like the, and and said are never counted, and nor are names. It’s for information only: nothing in the tab changes your text.',
+      'The tab names now show their counts underneath, so all three fit on a phone.',
+    ],
+  },
+  {
     version: '1.9.0',
     date: '21 December 2026',
     title: 'Contractions',

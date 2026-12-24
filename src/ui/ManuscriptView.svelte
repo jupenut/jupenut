@@ -16,6 +16,7 @@
   import ParagraphView from './ParagraphView.svelte';
   import Review from './Review.svelte';
   import { spotFor, type Phase, type Spot } from '../engine/spot';
+  import type { Place } from '../engine/repetition';
   import { CHECKS } from '../engine/prefs';
   import { activeCorrections, createSession, restoreSession, seedCorrected, updateCorrected, type CorrectedState, type Entry, type Session, type Status } from '../engine/session';
   import { forgetScan, saveDecisions, saveManuscript } from '../lib/recovery';
@@ -306,7 +307,7 @@
 
   // Show in text: jump to a finding in the text below and flash the change.
   // One or more changes in the same paragraph; spot.spot is the first, for scrolling.
-  let spot = $state.raw<{ spot: Spot; spots: Spot[]; check: string; message: string } | null>(null);
+  let spot = $state.raw<{ spot: Spot; spots: Spot[]; check: string; message: string; still?: boolean } | null>(null);
   let phase = $state<Phase>('settled');
   let flashTimer: ReturnType<typeof setTimeout> | null = null;
   let reviewScroll = 0;
@@ -358,6 +359,28 @@
     flash();
   }
 
+  const correctedTexts = $derived(shown.paragraphs.map(paragraphText));
+
+  /** Repetition: point to words in the text, without flashing, since nothing changes. */
+  async function showWords(places: Place[], title: string, message: string): Promise<void> {
+    const spots: Spot[] = places.map((p) => {
+      const word = correctedTexts[p.paragraph]?.slice(p.start, p.end) ?? '';
+      return { paragraph: p.paragraph, kind: 'text', start: p.start, end: p.end, before: word, after: word, applied: false };
+    });
+    const found = spots[0];
+    if (!found) return;
+    if (flashTimer) clearTimeout(flashTimer);
+    flashTimer = null;
+    reviewScroll = window.scrollY;
+    editing = null;
+    phase = 'settled';
+    spot = { spot: found, spots, check: title, message, still: true };
+    page = Math.min(pages - 1, Math.max(0, Math.floor(found.paragraph / PAGE_SIZE)));
+    await tick();
+    const target = document.querySelector(`#para-${found.paragraph} .flash`) ?? document.getElementById(`para-${found.paragraph}`);
+    target?.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' });
+  }
+
   function closeSpot(back: boolean): void {
     if (flashTimer) clearTimeout(flashTimer);
     flashTimer = null;
@@ -404,7 +427,7 @@
   {/if}
 
   {#if scan && session}
-    <Review original={manuscript} result={scan} {session} onchange={(s) => { closeSpot(false); session = s; }} onshow={showInText} onsavelist={saveReport} />
+    <Review original={manuscript} result={scan} {session} onchange={(s) => { closeSpot(false); session = s; }} onshow={showInText} onsavelist={saveReport} corrected={correctedTexts} onshowwords={showWords} />
   {/if}
 
   <!-- Before a check: the Check button. After it: what to do once reviewed, below the review. -->
@@ -498,7 +521,7 @@
         </div>
       {:else if scan || wordFile}
         {#if spot?.spot.kind === 'removed' && spot.spot.paragraph === paragraph.id}<p id="removed-mark" class="removed-mark">(blank line removed here)</p>{/if}
-        <ParagraphView {paragraph} showSizes={shown.reliable.fontSize} anchor={`para-${paragraph.id}`} spots={spot && spot.spot.kind !== 'removed' && spot.spot.paragraph === paragraph.id ? spot.spots.filter((s) => s.kind !== 'removed') : []} {phase} />
+        <ParagraphView {paragraph} showSizes={shown.reliable.fontSize} anchor={`para-${paragraph.id}`} spots={spot && spot.spot.kind !== 'removed' ? spot.spots.filter((s) => s.kind !== 'removed' && s.paragraph === paragraph.id) : []} {phase} />
       {:else}
         <div
           class="tap"
@@ -520,7 +543,7 @@
       <p>{#if spot.spots.length > 1}<strong>{spot.check}</strong> {spot.message}{:else}<strong>{spot.check}:</strong> {spot.message}{/if}</p>
       <div class="row">
         <button type="button" onclick={() => closeSpot(true)}>Back to review</button>
-        {#if spot.spots.some((s) => s.kind === 'text') && phase !== 'both'}<button type="button" class="secondary" onclick={flash}>Replay</button>{/if}
+        {#if !spot.still && spot.spots.some((s) => s.kind === 'text') && phase !== 'both'}<button type="button" class="secondary" onclick={flash}>Replay</button>{/if}
         <button type="button" class="secondary" aria-label="Close" onclick={() => closeSpot(false)}>✕</button>
       </div>
     </div>

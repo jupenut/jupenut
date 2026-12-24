@@ -60,6 +60,7 @@
     <li><strong>Always ignore</strong>, so it’s never flagged again, such as a character’s name or a spelling you chose.</li>
   </ul>
   <p>Every change can be undone and redone. The <strong>Corrections</strong> tab lists everything that changed. On each one, <strong>Show in text</strong> takes you to it in your manuscript, and <strong>Before and after</strong> shows its sentence both ways. At the bottom of that tab, you can save a list of the changes as a spreadsheet or a web page.</p>
+  <p>The <strong>Repetition</strong> tab lists words you use much more often than in everyday English, and the same word twice close together. Add your own words to watch, such as gaze, under Settings &gt; Repetition. It’s for information only and never changes your text.</p>
   <p>If you close the app part way through, it offers to carry on where you left off for 7 days.</p>
 </section>
 
@@ -100,6 +101,7 @@
 <section class="card" aria-labelledby="credits-heading">
   <h2 id="credits-heading">Credits</h2>
   <p>The Try it passages are from public domain books, via <a href="https://www.gutenberg.org/">Project Gutenberg</a>, with formatting mistakes added on purpose.</p>
+  <p>The Repetition tab compares your words with word frequencies from wordfreq by Robyn Speer (<a href="https://github.com/rspeer/wordfreq">github.com/rspeer/wordfreq</a>), used under the <a href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0</a> licence. wordfreq includes data from Google Books Ngrams, SUBTLEX, OPUS OpenSubtitles 2018, the Leeds Internet Corpus, Wikipedia and ParaCrawl.</p>
   <p>The British and American spelling pairs come from the English Speller Database by Kevin Atkinson (<a href="https://github.com/en-wl/wordlist">github.com/en-wl/wordlist</a>).</p>
   <p class="note">Copyright 2000-2026 by Kevin Atkinson. Permission to use, copy, modify, distribute, and sell any part of the English Speller Database (ESDB, previously known as SCOWLv2), or word lists created from it, is hereby granted without fee, provided that the above copyright notice appears in all copies and that both the above copyright notice and this notice appear in supporting documentation. Kevin Atkinson makes no representations about the suitability of this database for any purpose. It is provided "as is" without express or implied warranty.</p>
 </section>
