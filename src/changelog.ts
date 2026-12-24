@@ -23,6 +23,7 @@ export const RELEASES: Release[] = [
       'Tap a word to see each place it’s used, and Show in text to go straight there.',
       'Everyday words like the, and and said are never counted, and nor are names. It’s for information only: nothing in the tab changes your text.',
       'The tab names now show their counts underneath, so all three fit on a phone.',
+      'Every row that opens now has a small arrow on the right, pointing down when closed and up when open, so it’s clear you can tap it.',
     ],
   },
   {

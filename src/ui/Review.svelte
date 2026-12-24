@@ -269,7 +269,7 @@
   .meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); font-weight: 600; }
   .nav { justify-content: space-between; }
   .group { border-top: 1px solid var(--line); }
-  summary { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; cursor: pointer; min-height: 44px; align-items: center; flex-wrap: wrap; }
+  summary { display: flex; justify-content: space-between; gap: 12px; padding: 12px 28px 12px 0; cursor: pointer; min-height: 44px; align-items: center; flex-wrap: wrap; }
   .name { font-weight: 600; }
   .counts { color: var(--muted); font-size: 14px; }
   .items { list-style: none; padding: 0; margin: 0 0 12px; }

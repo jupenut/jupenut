@@ -163,7 +163,7 @@
   .repetition > .note { margin: 4px 0 8px; }
   .words { list-style: none; padding: 0; margin: 0; }
   .words > li { border-bottom: 1px solid var(--line); }
-  summary { cursor: pointer; padding: 10px 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-height: 44px; box-sizing: border-box; }
+  summary { cursor: pointer; padding: 10px 28px 10px 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-height: 44px; box-sizing: border-box; }
   summary strong { font-size: 16px; }
   .count { color: var(--muted); font-size: 14px; }
   .forms { flex-basis: 100%; color: var(--muted); font-size: 13px; }
