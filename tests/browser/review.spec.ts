@@ -78,7 +78,7 @@ test('undoing and redoing corrections, including automatic ones', async ({ page 
 
 test('Before and after on a correction shows its sentence both ways', async ({ page }) => {
   await pasteAndCheck(page, ['"Hi,"  she said.', 'Unchanged paragraph.']);
-  await expect(page.getByRole('tab')).toHaveCount(2);
+  await expect(page.getByRole('tab')).toHaveText([/^Review/, /^Corrections/, 'Repetition']);
   await page.getByRole('tab', { name: /Corrections/ }).click();
   const item = page.locator('.items .item').filter({ hasText: 'Straight quotes' }).first();
   const toggle = item.getByRole('button', { name: 'Before and after' });
@@ -161,4 +161,33 @@ test('automatic corrections can be undone straight from the list', async ({ page
   await expect(sheet(page)).toContainText('“Hi,” she said...');
   await item.getByRole('button', { name: 'Redo' }).click();
   await expect(sheet(page)).toContainText('“Hi,” she said…');
+});
+
+test('the Repetition tab lists words to watch and echoes, and points to them in the text', async ({ page }) => {
+  await page.goto(`${APP}#settings`);
+  await page.getByLabel('Word', { exact: true }).fill('gaze');
+  await page.getByRole('button', { name: 'Add word' }).click();
+  await expect(page.getByRole('button', { name: 'Remove gaze' })).toBeVisible();
+  await page.goto(APP);
+  await pasteAndCheck(page, ['Her gaze fell on the door. The door was locked, and she gazed at it.', 'Nothing else.']);
+  await page.getByRole('tab', { name: 'Repetition' }).click();
+  const panel = page.locator('.repetition');
+  await expect(panel.getByText('Your words to watch')).toBeVisible();
+  await expect(panel.locator('summary').filter({ hasText: 'gaze' }).first()).toContainText('twice');
+  await expect(panel.getByText('This needs at least 2,000 words')).toBeVisible();
+  const door = panel.locator('details').filter({ has: page.locator('summary strong', { hasText: /^door$/ }) });
+  await door.locator('summary').click();
+  await door.getByRole('button', { name: 'Show in text' }).first().click();
+  await expect(page.locator('.spot-bar')).toContainText('door');
+  await expect(page.locator('.spot-bar').getByRole('button', { name: 'Replay' })).toHaveCount(0);
+  await expect(page.locator('.sheet .flash')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Back to review' }).click();
+  await expect(page.locator('.spot-bar')).toHaveCount(0);
+});
+
+test('the three review tabs fit on a phone without scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await pasteAndCheck(page, ['"Hi,"  she said.', 'What??']);
+  const [scroll, client] = await page.locator('.tabs').evaluate((el) => [el.scrollWidth, el.clientWidth]);
+  expect(scroll).toBeLessThanOrEqual(client);
 });

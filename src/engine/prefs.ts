@@ -75,6 +75,8 @@ export interface Preferences {
   submission: SubmissionLayout;
   /** Contractions: what to suggest in narration and in dialogue. */
   contractions: ContractionPrefs;
+  /** The Repetition tab: the author's words to watch, and how close counts as an echo. */
+  repetition: { watch: string[]; echoDistance: number };
   ui: {
     installGuideDismissed: boolean;
   };
@@ -176,6 +178,10 @@ export const CONTRACTION_OPTIONS: ReadonlyArray<{ value: ContractionStyle; label
   { value: 'avoid', label: 'Avoid contractions (he is, do not)' },
 ];
 
+// ---------- Repetition ----------
+
+export const ECHO_DISTANCES: readonly number[] = [25, 50, 100, 150, 200];
+
 export const SCENE_BREAK_MARKERS = ['* * *', '***', '#', '⁂', '~'] as const;
 
 export function defaultPreferences(_language = 'en-GB'): Preferences {
@@ -193,6 +199,7 @@ export function defaultPreferences(_language = 'en-GB'): Preferences {
     exceptions: [],
     submission: { ...STANDARD_LAYOUT },
     contractions: { narration: 'off', dialogue: 'off', formal: [] },
+    repetition: { watch: [], echoDistance: 50 },
     ui: { installGuideDismissed: false },
   };
 }
@@ -211,6 +218,21 @@ function validContractions(input: unknown, warnings: string[]): ContractionPrefs
       if (typeof name !== 'string') continue;
       const clean = name.trim().replace(/\s+/g, ' ');
       if (clean && clean.length <= 60 && result.formal.length < 50 && !result.formal.some((n) => n.toLowerCase() === clean.toLowerCase())) result.formal.push(clean);
+    }
+  }
+  return result;
+}
+
+function validRepetition(input: unknown): Preferences['repetition'] {
+  const result: Preferences['repetition'] = { watch: [], echoDistance: 50 };
+  if (!input || typeof input !== 'object') return result;
+  const raw = input as Record<string, unknown>;
+  if (typeof raw.echoDistance === 'number' && ECHO_DISTANCES.includes(raw.echoDistance)) result.echoDistance = raw.echoDistance;
+  if (Array.isArray(raw.watch)) {
+    for (const word of raw.watch) {
+      if (typeof word !== 'string') continue;
+      const clean = word.trim().toLowerCase();
+      if (/^\p{L}+(?:[’'-]\p{L}+)*$/u.test(clean) && clean.length <= 40 && result.watch.length < 100 && !result.watch.includes(clean)) result.watch.push(clean);
     }
   }
   return result;
@@ -313,6 +335,7 @@ export function validatePreferences(input: unknown, language = 'en-GB'): Validat
       exceptions,
       submission: validLayout(raw.submission, warnings),
       contractions: validContractions(raw.contractions, warnings),
+      repetition: validRepetition(raw.repetition),
       ui: { installGuideDismissed: ui.installGuideDismissed === true },
     },
     warnings,

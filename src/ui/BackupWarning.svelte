@@ -31,7 +31,7 @@
   .backup p { margin: 0 0 8px; }
   .backup p:last-child { margin-bottom: 0; }
   .compact { padding: 8px 12px; font-size: 0.95em; }
-  summary { cursor: pointer; }
+  summary { cursor: pointer; padding-right: 26px; }
   details[open] summary { margin-bottom: 8px; }
   details[open] .hint { display: none; }
   .hint { font-size: 0.9em; text-decoration: underline; white-space: nowrap; }

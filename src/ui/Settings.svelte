@@ -1,7 +1,7 @@
 <script lang="ts">
   import {
     CHECKS, DASH_OPTIONS, DIALOGUE_OPTIONS, ELLIPSIS_OPTIONS, SCENE_BREAK_MARKERS, SPELLING_OPTIONS,
-    CONTRACTION_OPTIONS, LAYOUT_FONTS, LAYOUT_MARGINS, LAYOUT_PAGE_NUMBERS, LAYOUT_SIZES, LAYOUT_SPACINGS, STANDARD_LAYOUT,
+    CONTRACTION_OPTIONS, ECHO_DISTANCES, LAYOUT_FONTS, LAYOUT_MARGINS, LAYOUT_PAGE_NUMBERS, LAYOUT_SIZES, LAYOUT_SPACINGS, STANDARD_LAYOUT,
     defaultPreferences, exportPreferences, importPreferences, preferencesFileName, ImportError, type CheckMode,
   } from '../engine/prefs';
   import { prefsState, replacePreferences } from '../lib/prefs-state.svelte';
@@ -49,6 +49,20 @@
       prefsState.prefs.exceptions.push({ check: newExceptionCheck, text });
     }
     newException = '';
+  }
+
+  let newWatch = $state('');
+  let watchProblem = $state('');
+  function addWatch(event: SubmitEvent): void {
+    event.preventDefault();
+    const word = newWatch.trim().toLowerCase();
+    watchProblem = '';
+    if (!/^\p{L}+(?:[’'-]\p{L}+)*$/u.test(word)) {
+      watchProblem = 'Enter one word at a time, such as gaze.';
+      return;
+    }
+    if (!prefs.repetition.watch.includes(word)) prefsState.prefs.repetition.watch.push(word);
+    newWatch = '';
   }
 
   let newFormal = $state('');
@@ -220,6 +234,37 @@
       </label>
       <button type="submit" class="secondary" disabled={!newFormal.trim()}>Add name</button>
     </form>
+  </fieldset>
+
+  <fieldset>
+    <legend>Repetition</legend>
+    <p class="note">The Repetition tab, after a check, lists words you use more than usual and the same word close together. It never changes your text.</p>
+    <label class="stack">
+      <span>Close together means within</span>
+      <select bind:value={prefsState.prefs.repetition.echoDistance}>
+        {#each ECHO_DISTANCES as n (n)}<option value={n}>{n} words{n === 50 ? ' (two or three sentences)' : ''}</option>{/each}
+      </select>
+    </label>
+    <p class="sub">Words to watch</p>
+    <p class="note">Words you know you lean on. They’re always counted at the top of the Repetition tab. Every form counts, so gaze also finds gazed and gazing.</p>
+    {#if prefs.repetition.watch.length}
+      <ul class="exceptions">
+        {#each prefs.repetition.watch as word, i (word)}
+          <li>
+            <span>{word}</span>
+            <button type="button" class="link" onclick={() => prefsState.prefs.repetition.watch.splice(i, 1)} aria-label={`Remove ${word}`}>Remove</button>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+    <form class="row" onsubmit={addWatch}>
+      <label class="stack grow">
+        <span>Word</span>
+        <input type="text" bind:value={newWatch} maxlength="40" autocapitalize="off" autocomplete="off" spellcheck="false" />
+      </label>
+      <button type="submit" class="secondary" disabled={!newWatch.trim()}>Add word</button>
+    </form>
+    {#if watchProblem}<p class="note" role="alert">{watchProblem}</p>{/if}
   </fieldset>
 
   <fieldset>

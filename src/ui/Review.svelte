@@ -8,10 +8,12 @@
     type Entry, type Session,
   } from '../engine/session';
   import { prefsState } from '../lib/prefs-state.svelte';
+  import Repetition from './Repetition.svelte';
+  import type { Place } from '../engine/repetition';
 
-  let { original, result, session, onchange, onshow, onsavelist }: { original: Manuscript; result: ScanResult; session: Session; onchange: (s: Session) => void; onshow?: (ids: string | string[]) => void; onsavelist?: (kind: 'csv' | 'html') => Promise<boolean> } = $props();
+  let { original, result, session, onchange, onshow, onsavelist, corrected, onshowwords }: { original: Manuscript; result: ScanResult; session: Session; onchange: (s: Session) => void; onshow?: (ids: string | string[]) => void; onsavelist?: (kind: 'csv' | 'html') => Promise<boolean>; corrected?: string[]; onshowwords?: (places: Place[], title: string, message: string) => void } = $props();
 
-  type Tab = 'review' | 'history';
+  type Tab = 'review' | 'history' | 'words';
   let tab: Tab = $state('review');
   let cursor = $state(0);
   let notice = $state('');
@@ -130,8 +132,9 @@
   {/if}
 
   <div class="tabs" role="tablist" aria-label="Review">
-    <button type="button" role="tab" aria-selected={tab === 'review'} class:on={tab === 'review'} onclick={() => (tab = 'review')}>Review ({fmt(tally.pending)})</button>
-    <button type="button" role="tab" aria-selected={tab === 'history'} class:on={tab === 'history'} onclick={() => (tab = 'history')}>Corrections ({fmt(history.length)})</button>
+    <button type="button" role="tab" aria-selected={tab === 'review'} class:on={tab === 'review'} onclick={() => (tab = 'review')}><span>Review</span> <span class="n">{fmt(tally.pending)}</span></button>
+    <button type="button" role="tab" aria-selected={tab === 'history'} class:on={tab === 'history'} onclick={() => (tab = 'history')}><span>Corrections</span> <span class="n">{fmt(history.length)}</span></button>
+    {#if corrected}<button type="button" role="tab" aria-selected={tab === 'words'} class:on={tab === 'words'} onclick={() => (tab = 'words')}><span>Repetition</span></button>{/if}
   </div>
   <p class="status good" aria-live="polite">{notice}</p>
 
@@ -243,6 +246,8 @@
     {:else}
       <p class="note">No corrections yet. Accepted suggestions appear here, and each can be undone.</p>
     {/if}
+  {:else if tab === 'words' && corrected}
+    <Repetition texts={corrected} onshow={onshowwords} />
   {/if}
   <p class="note key">In the excerpts, · is a space, ° a non-breaking space, → a tab, ↵ a line break{#if hasInvisible}, ◊ an invisible character{/if} and ‸ marks where something was added or removed.</p>
 </section>
@@ -257,13 +262,14 @@
   /* One row, scrolling sideways on narrow phones rather than wrapping. */
   .tabs { display: flex; gap: 2px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; border-bottom: 1px solid var(--line); margin: 12px 0 4px; }
   .tabs::-webkit-scrollbar { display: none; }
-  .tabs button { background: none; color: var(--muted); border-radius: 10px 10px 0 0; min-height: 44px; padding: 0 10px; font-size: 15px; white-space: nowrap; flex: none; }
+  .tabs button { background: none; color: var(--muted); border-radius: 10px 10px 0 0; min-height: 48px; padding: 4px 8px; font-size: 15px; white-space: nowrap; flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; }
+  .tabs .n { font-size: 13px; font-variant-numeric: tabular-nums; }
   .tabs button.on { background: var(--soft); color: var(--ink); }
   .item-card { border: 2px solid var(--accent); border-radius: 12px; padding: 12px 14px; margin: 8px 0 16px; }
   .meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); font-weight: 600; }
   .nav { justify-content: space-between; }
   .group { border-top: 1px solid var(--line); }
-  summary { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; cursor: pointer; min-height: 44px; align-items: center; flex-wrap: wrap; }
+  summary { display: flex; justify-content: space-between; gap: 12px; padding: 12px 28px 12px 0; cursor: pointer; min-height: 44px; align-items: center; flex-wrap: wrap; }
   .name { font-weight: 600; }
   .counts { color: var(--muted); font-size: 14px; }
   .items { list-style: none; padding: 0; margin: 0 0 12px; }
