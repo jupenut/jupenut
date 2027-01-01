@@ -10,7 +10,7 @@
   <p>
     <span>© {years} Curly Quotes</span> · <span>Free to use</span> · <span>Version {version}</span> ·
     <span><a href="#whats-new">What’s new</a></span> · <span><a href="#contact">Contact us</a></span> ·
-    <span><a href="https://reader.curlyquotes.uk/" target="_blank" rel="noopener">Poss Reader</a></span>
+    <span><a href="#poss-reader">Poss Reader</a></span>
   </p>
 </footer>
 
