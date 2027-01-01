@@ -266,11 +266,15 @@ test('About links to What’s new, which lists the current version', async ({ pa
 test('the footer is on every page and Contact us opens the contact section', async ({ page }) => {
   for (const hash of ['', '#settings', '#about', '#whats-new']) {
     await page.goto(`http://localhost:4173/${hash}`);
-    await expect(page.getByRole('contentinfo')).toContainText(/© 2026 Curly Quotes · Free to use · Version \d+\.\d+\.\d+/);
+    await expect(page.getByRole('contentinfo')).toContainText(/© 2026(–20\d\d)? Curly Quotes · Free to use · Version \d+\.\d+\.\d+/);
   }
   await page.goto('http://localhost:4173/');
   await page.getByRole('contentinfo').getByRole('link', { name: 'Contact us' }).click();
   await expect(page.getByRole('heading', { name: 'Contact and feature requests' })).toBeInViewport();
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Poss Reader' }).click();
+  await expect(page.getByRole('heading', { name: 'Poss Reader' })).toBeInViewport();
+  await expect(page.getByRole('link', { name: 'Open Poss Reader' })).toHaveAttribute('href', 'https://reader.curlyquotes.uk/');
+  await expect(page.getByRole('link', { name: 'Open Poss Reader' })).toHaveAttribute('target', '_blank');
   await page.getByRole('contentinfo').getByRole('link', { name: 'What’s new' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'What’s new' })).toBeVisible();
 });

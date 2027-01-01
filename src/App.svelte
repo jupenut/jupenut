@@ -19,9 +19,11 @@
   import type { Entry, Status } from './engine/session';
 
   type Screen = 'check' | 'try' | 'settings' | 'about' | 'whats-new';
+  // Parts of About that can be linked to directly (#contact, #poss-reader).
+  const ABOUT_SECTIONS = ['contact', 'poss-reader'];
   const screenFromHash = (): Screen => {
     const hash = location.hash.replace('#', '');
-    if (hash === 'contact') return 'about';
+    if (ABOUT_SECTIONS.includes(hash)) return 'about';
     return hash === 'try' || hash === 'settings' || hash === 'about' || hash === 'whats-new' ? hash : 'check';
   };
 
@@ -80,19 +82,20 @@
     findRecovery().then((meta) => {
       if (!manuscript) recovery = meta;
     });
-    // #contact opens About at its contact section.
-    const toContact = () => requestAnimationFrame(() => document.getElementById('contact')?.scrollIntoView());
+    // #contact and #poss-reader open About at that section.
+    const aboutSection = () => location.hash.replace('#', '');
+    const toSection = () => requestAnimationFrame(() => document.getElementById(aboutSection())?.scrollIntoView());
     // Returning to Check text puts you back where you were on it.
     let checkScroll = 0;
     const onHash = () => {
       const was = screen;
       if (was === 'check') checkScroll = window.scrollY;
       screen = screenFromHash();
-      if (location.hash === '#contact') toContact();
+      if (ABOUT_SECTIONS.includes(aboutSection())) toSection();
       else if (screen === 'check' && was !== 'check') tick().then(() => window.scrollTo(0, checkScroll));
       else window.scrollTo(0, 0);
     };
-    if (location.hash === '#contact') toContact();
+    if (ABOUT_SECTIONS.includes(aboutSection())) toSection();
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   });

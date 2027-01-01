@@ -1,12 +1,16 @@
 <script lang="ts">
   // One quiet line at the bottom of every page.
   const version = __APP_VERSION__.split(' ')[0];
+  // First published in 2026; the range grows by itself each year.
+  const year = new Date().getFullYear();
+  const years = year > 2026 ? `2026–${year}` : '2026';
 </script>
 
 <footer class="foot">
   <p>
-    <span>© 2026 Curly Quotes</span> · <span>Free to use</span> · <span>Version {version}</span> ·
-    <span><a href="#whats-new">What’s new</a></span> · <span><a href="#contact">Contact us</a></span>
+    <span>© {years} Curly Quotes</span> · <span>Free to use</span> · <span>Version {version}</span> ·
+    <span><a href="#whats-new">What’s new</a></span> · <span><a href="#contact">Contact us</a></span> ·
+    <span><a href="#poss-reader">Poss Reader</a></span>
   </p>
 </footer>
 
