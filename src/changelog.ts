@@ -14,6 +14,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.10.1',
+    date: '1 January 2027',
+    changes: [
+      'About now introduces Poss Reader, a calm e-reader for your own writing: paste in chapters or open a Word, EPUB, PDF or text file, and read it on your phone as a properly formatted book. There’s a link to it in the footer too. It’s a separate app, added to your Home Screen in the same way.',
+      'The footer’s copyright year now updates by itself.',
+    ],
+  },
+  {
     version: '1.10.0',
     date: '24 December 2026',
     title: 'Repetition',

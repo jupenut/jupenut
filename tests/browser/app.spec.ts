@@ -266,7 +266,8 @@ test('About links to What’s new, which lists the current version', async ({ pa
 test('the footer is on every page and Contact us opens the contact section', async ({ page }) => {
   for (const hash of ['', '#settings', '#about', '#whats-new']) {
     await page.goto(`http://localhost:4173/${hash}`);
-    await expect(page.getByRole('contentinfo')).toContainText(/© 2026 Curly Quotes · Free to use · Version \d+\.\d+\.\d+/);
+    await expect(page.getByRole('contentinfo')).toContainText(/© 2026(–20\d\d)? Curly Quotes · Free to use · Version \d+\.\d+\.\d+/);
+    await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Poss Reader' })).toHaveAttribute('href', 'https://reader.curlyquotes.uk/');
   }
   await page.goto('http://localhost:4173/');
   await page.getByRole('contentinfo').getByRole('link', { name: 'Contact us' }).click();

@@ -82,6 +82,13 @@
   <p class="note">It isn’t a grammar or general spelling checker, and it never rewrites your sentences.</p>
 </section>
 
+<section class="card" id="poss-reader" aria-labelledby="reader-heading">
+  <h2 id="reader-heading">Poss Reader</h2>
+  <p>A calm e-reader for your own writing. Paste in your chapters, or open a Word, EPUB, PDF or text file, and it can lay them out as a properly formatted book if you like. Then read it on your phone the way a reader would, with pages to turn and a shelf for your books.</p>
+  <p>It’s a separate app from Curly Quotes, so you add it to your Home Screen (or your computer) in the same way. Like Curly Quotes, it’s free, and everything stays on your device.</p>
+  <p><a class="button secondary" href="https://reader.curlyquotes.uk/" target="_blank" rel="noopener">Open Poss Reader</a></p>
+</section>
+
 <section class="card" id="contact" aria-labelledby="contact-heading">
   <h2 id="contact-heading">Contact and feature requests</h2>
   <p>Found a problem, or have an idea for a check? Email <a href="mailto:contact@curlyquotes.uk">contact@curlyquotes.uk</a>.</p>
